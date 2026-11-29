@@ -38,13 +38,14 @@ dsh --profile web --dump-config | Select-String effort-discovery
 node packages\dsh\scripts\probe.mjs --provider ts-dpsk
 ```
 
-结果写到 `~/.cache/effort-discovery/dsh.json`。启动/配置更新时，只有 provider 名、baseURL、`openai-completions` 协议和模型 id 均匹配，且实测缓存未超过 TTL 时才变换；否则保留原配置。
+结果写到 `~/.cache/effort-discovery/dsh.json`。同一网关可能对不同的非法值返回不同列表（模型自己的 `none/low/high/max`，或网关通用的全档位列表）；探针会收集多次响应，取更窄且能交叉验证的子集。启动/配置更新时，只有 provider 名、baseURL、`openai-completions` 协议和模型 id 均匹配，且实测缓存未超过 TTL 时才变换；否则保留原配置。
 
 ## 行为
 
 | 情况 | 结果 |
 | --- | --- |
-| 探测到合法档位 | `reasoningEfforts` 只保留实测档位（`none` → `off: null`），沿用原有 wire 值 |
+| 探测到具体档位（少于 6 个） | `reasoningEfforts` 只保留实测档位（`none` → `off: null`），沿用原有 wire 值 |
+| 网关回显全档位/过宽列表 | 视为不可靠，不扩菜单，保留原配置 |
 | 探测到只有 `none` | `reasoningEfforts: false`（当作非推理模型，菜单不再出现 Effort） |
 | 没探测结果 / `unknown` / 超过 TTL / 路由不匹配 | 不动原配置 |
 | `mode: "off"` | 完全不改配置，只保留 `reasoning_effort_probe` 工具 |

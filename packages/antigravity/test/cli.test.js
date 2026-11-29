@@ -55,7 +55,15 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
       let body = ""
       req.on("data", (chunk) => { body += chunk })
       req.on("end", () => {
-        const { model } = JSON.parse(body)
+        const { model, reasoning_effort } = JSON.parse(body)
+        if (model === "mixed") {
+          const broad = reasoning_effort === "effort-discovery-probe" || reasoning_effort === "maximum"
+          res.writeHead(400, { "Content-Type": "application/json" })
+          res.end(broad
+            ? '{"error":"valid levels: none, minimal, low, medium, high, xhigh, max"}'
+            : '{"error":"valid levels: none, low, high, max"}')
+          return
+        }
         res.writeHead(model === "echo" ? 400 : 200, { "Content-Type": "application/json" })
         res.end(model === "echo" ? '{"error":"valid levels: low, high, max"}' : "{}")
       })
@@ -67,7 +75,7 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
     const config = join(dir, "config.json")
     const baseURL = `http://127.0.0.1:${server.address().port}/v1`
-    writeFileSync(config, JSON.stringify({ providers: { test: { api: "openai", baseURL, models: ["echo", "unknown"] } } }))
+    writeFileSync(config, JSON.stringify({ providers: { test: { api: "openai", baseURL, models: ["echo", "unknown", "mixed"] } } }))
     const env = { ...process.env, EFFORT_DISCOVERY_CONFIG: config, EFFORT_DISCOVERY_HOME: dir }
     const codex = JSON.parse((await exec(process.execPath, [codexScript, "--provider", "test", "--json"], { env })).stdout)
     assert.deepEqual(codex.models.echo.levels, ["low", "high", "max"])
@@ -78,6 +86,7 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
     const dsh = JSON.parse((await exec(process.execPath, [dshScript, "--provider", "test", "--json"], { env })).stdout)
     assert.deepEqual(dsh.models.echo.levels, ["low", "high", "max"])
     assert.equal(dsh.models.unknown.source, "no-validation")
+    assert.deepEqual(dsh.models.mixed.levels, ["none", "low", "high", "max"])
   } finally {
     await new Promise((resolve) => server.close(resolve))
     rmSync(dir, { recursive: true, force: true })

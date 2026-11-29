@@ -91,7 +91,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：五个包已发布 `0.5.2`；Antigravity 因 npm 暂存问题单独发布 `0.5.3`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：core/opencode/claude-code/codex 已发布 `0.5.2`，dsh 发布 `0.5.4`，Antigravity 发布 `0.5.3`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 

@@ -22,6 +22,16 @@ test("dsh transforms only the matching gateway and protocol", () => {
   assert.deepEqual(transformProviders(wrongApi, cache(), 1000, now), wrongApi)
 })
 
+test("dsh refuses broad permissive lists instead of expanding the menu", () => {
+  const data = cache()
+  data.models.shared = {
+    source: "validated",
+    levels: ["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+    at: now,
+  }
+  assert.deepEqual(transformProviders(raw(), data, 1000, now), raw())
+})
+
 test("dsh rejects stale, missing, future and nonvalidated evidence", () => {
   for (const info of [
     { source: "validated", levels: ["low"], at: now - 1000 },

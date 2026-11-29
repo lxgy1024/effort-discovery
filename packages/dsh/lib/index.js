@@ -54,6 +54,8 @@ function readCache() {
  */
 export function narrowEfforts(model, levels) {
   if (!Array.isArray(levels) || levels.length === 0) return undefined
+  // 通用网关常把所有档位都列为“合法”；过宽的列表不足以作为菜单依据。
+  if (levels.length >= 6) return undefined
   const current = model?.reasoningEfforts
   // current === false 往往只是 YAML 里没配/手写了“不推理”，不是上游证据。
   // 既然探测到了档位，就以探测结果为准重新生成 map。
