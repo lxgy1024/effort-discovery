@@ -38,10 +38,10 @@ npm 的 trusted publisher 是**按包**配置的，以下每个包都要在 npmj
 CI 只发布 `package.json` 版本**等于 tag 去掉 `v`** 的包；其它包自动跳过。因此各包可以独立演进版本，不要求 lockstep。当前 npm latest：
 
 ```
-core 0.4.0 | opencode 0.4.10 | claude-code 0.5.0 | codex 0.5.1 | dsh 0.3.2 | antigravity 0.5.0
+core 0.5.2 | opencode 0.5.2 | claude-code 0.5.2 | codex 0.5.2 | dsh 0.5.2 | antigravity 0.5.3
 ```
 
-工作区已准备 `0.5.2`（尚未发布）；推送 `v0.5.2` 将由 CI 发布六个同版本包并创建同 tag 的 GitHub Release。发布前先运行 `npm test` 和 `npm pack --dry-run --workspaces`，检查版本与变更。
+`0.5.2` 已发布五个包；Antigravity 的 `0.5.2` 被 npm 暂存，改用 `0.5.3` 重发。发布前先运行 `npm test` 和 `npm pack --dry-run --workspaces`，检查版本与变更。
 
 只升级一个包时：
 
