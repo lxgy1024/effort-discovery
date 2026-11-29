@@ -25,8 +25,9 @@ function parse(argv) {
 
 const HELP = `用法: node probe.mjs [--provider <id>] [--model <slug> ...] [--no-native] [--json]
 
-1) 先尝试网关的原生 catalog（GET {baseURL}/models 里的 supported_reasoning_levels，零成本）；
-2) 没有就用非法 reasoning_effort 探测（每个模型最多 4 次极小请求）。
+1) 获取网关原生 catalog（GET {baseURL}/models 里的 supported_reasoning_levels）；
+2) 对每个模型探测 Chat Completions 的非法 reasoning_effort（最多 4 次极小请求）；
+   错误回显优先，原生 catalog 兜底。Codex 使用 Responses，结果需要按实际路由核对。
 provider 来自 ${"~/.config/effort-discovery.json"}，默认取第一个 openai provider。
 结果写入 ${cachePath()}。
 `
@@ -48,6 +49,10 @@ if (!entry) {
   process.stderr.write(`no provider: add one to ~/.config/effort-discovery.json\n`)
   process.exit(2)
 }
+if (entry.api && entry.api !== "openai") {
+  process.stderr.write(`provider "${providerID}" is not configured for OpenAI-compatible requests\n`)
+  process.exit(2)
+}
 
 const baseURL = entry.baseURL ?? entry.url
 const apiKey = resolveSecret(entry.apiKey)
@@ -67,10 +72,11 @@ for (const model of models) {
   // 上游错误回显优先（它反映实际接受的 effort），原生 catalog 兜底
   const levels = validated
     ? probed.levels.filter((level) => CODEX_EFFORTS.includes(level))
-    : nativeLevels ?? null
+    : nativeLevels ? nativeLevels.filter((level) => CODEX_EFFORTS.includes(level)) : null
 
   result.models[model] = {
     levels,
+    evidenceVersion: 2,
     source: validated
       ? "validated"
       : nativeLevels

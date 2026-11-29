@@ -264,7 +264,7 @@ export const ANTHROPIC_EFFORT_LADDER = ["max", "xhigh", "high", "medium", "low"]
  * 1) 先发一个明显非法的 effort：若网关仍返回 2xx，说明它根本不校验这个字段，
  *    结果标记为 no-validation（绝不把 2xx 当成“支持全部档位”）。
  * 2) 若非法值触发 400 且错误里列出合法值，直接解析出来（最精确）。
- * 3) 否则用 ladder 逐级试探。
+ * 3) 否则逐个试探 ladder，不推断未测试的档位。
  */
 export async function probeAnthropicEffort(input) {
   const {
@@ -276,7 +276,9 @@ export async function probeAnthropicEffort(input) {
     ladder = ANTHROPIC_EFFORT_LADDER,
   } = input
 
-  const base = normalizeBaseURL(baseURL).replace(/\/v1$/, "")
+  const normalized = normalizeBaseURL(baseURL)
+  if (!normalized) return { levels: null, source: "error", at: Date.now() }
+  const base = normalized.replace(/\/v1$/, "")
   const url = `${base}/v1/messages`
   let withBeta = true
   let unknown = false
@@ -319,7 +321,12 @@ export async function probeAnthropicEffort(input) {
   }
 
   // 1) sentinel：网关若接受任意值，就是没有校验
-  const sentinel = await send("effort-discovery-probe")
+  let sentinel = await send("effort-discovery-probe")
+  if (sentinel?.status === 400 && /effort-2025-11-24|anthropic-beta/i.test(sentinel.text) &&
+      !/output_config|does not support|unsupported|invalid value/i.test(sentinel.text)) {
+    withBeta = false
+    sentinel = await send("effort-discovery-probe")
+  }
   const fatal = classified(sentinel)
   if (fatal) return fatal
   if (sentinel) {
@@ -328,17 +335,13 @@ export async function probeAnthropicEffort(input) {
     }
     const fromError = parseLevels(sentinel.text)
     if (fromError) return { levels: fromError, source: "validated", at: Date.now() }
-    // 只是 beta 头不被接受时，后续去掉它重试
-    if (
-      sentinel.status === 400 &&
-      /effort-2025-11-24|anthropic-beta/i.test(sentinel.text) &&
-      !/output_config|does not support|unsupported|invalid value/i.test(sentinel.text)
-    ) {
-      withBeta = false
-    }
+  }
+  if (!sentinel || ![400, 422].includes(sentinel.status) || !/effort/i.test(sentinel.text)) {
+    return { levels: null, source: sentinel ? `http-${sentinel.status}` : "error", at: Date.now() }
   }
 
-  // 2) ladder：从高到低逐个试
+  // 2) 单档成功不能证明其他档位也成功。
+  const accepted = []
   for (let index = 0; index < ladder.length; index++) {
     const result = await send(ladder[index])
     const fatal = classified(result)
@@ -348,7 +351,8 @@ export async function probeAnthropicEffort(input) {
       continue
     }
     if (result.status >= 200 && result.status < 300) {
-      return { levels: ladder.slice(index), source: "validated", at: Date.now() }
+      accepted.push(ladder[index])
+      continue
     }
 
     const mentionsBeta = /effort-2025-11-24|anthropic-beta/i.test(result.text)
@@ -362,13 +366,14 @@ export async function probeAnthropicEffort(input) {
     if (result.status === 400 || result.status === 422) {
       const listed = parseLevels(result.text)
       if (listed) return { levels: listed, source: "validated", at: Date.now() }
-      if (!mentionsEffort && !mentionsBeta) unknown = true
+      if (!/effort/i.test(result.text)) unknown = true
       continue
     }
     unknown = true
   }
 
-  return { levels: null, source: unknown ? "error" : "no-validation", at: Date.now() }
+  if (unknown) return { levels: null, source: "incomplete", at: Date.now() }
+  return { levels: accepted.length ? accepted : null, source: accepted.length ? "individual-2xx" : "no-validation", at: Date.now() }
 }
 
 export const __internal = { isObject }

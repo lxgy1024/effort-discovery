@@ -22,7 +22,7 @@ const HELP = `用法: node emit-custom-models.mjs [--model <id>] [--write]
 读取 ${cachePath()}，为网关模型生成 agy 的 customModels 配置片段。
 只输出 JSON 片段（默认），加 --write 才备份并合并进 ${agySettingsPath()}。
 
-注意：agy 的 thinkingLevel 只支持 low|medium|high；xhigh/max 会被跳过并警告。
+实验性格式：agy 1.5.14 实测没有生效，1.5.20 未验证；不要依赖输出片段。
 `
 
 const args = parseArgs(process.argv.slice(2))
@@ -48,7 +48,7 @@ for (const model of selected) {
     warnings.push(`model ${model} 不在缓存里，跳过`)
     continue
   }
-  const levels = info.effective ?? info.levels ?? []
+  const levels = info.source === "validated" ? info.levels : []
   if (!Array.isArray(levels) || levels.length === 0) {
     warnings.push(`${model}: 没有可信档位（${info.source ?? "unknown"}），跳过`)
     continue
@@ -57,7 +57,7 @@ for (const model of selected) {
   const writable = levels.filter((level) => WRITABLE_LEVELS.includes(level))
   const skipped = levels.filter((level) => !WRITABLE_LEVELS.includes(level))
   if (skipped.length > 0) {
-    warnings.push(`${model}: 跳过 agy 不支持的档位 ${skipped.join(", ")}（thinkingLevel 仅 low|medium|high）`)
+    warnings.push(`${model}: 实验性生成器跳过 ${skipped.join(", ")}（仅生成 low|medium|high）`)
   }
   if (writable.length === 0) {
     warnings.push(`${model}: 没有任何可写入的档位，跳过`)
@@ -100,7 +100,7 @@ if (!settings) {
 
 if (settings.modelProvider && settings.modelProvider !== "gemini") {
   process.stderr.write(
-    `warn: 当前 modelProvider = ${settings.modelProvider}；customModels 只在 "gemini" + GEMINI_API_KEY 下生效。\n`,
+    `warn: 当前 modelProvider = ${settings.modelProvider}；customModels 的配置入口和生效条件尚未验证。\n`,
   )
 }
 
@@ -119,5 +119,5 @@ writeFileSync(path, JSON.stringify(settings, null, 2) + "\n")
 
 process.stdout.write(`backup: ${backup}\n`)
 process.stdout.write(`written ${Object.keys(customModels).length} entries to ${path}\n`)
-process.stdout.write("重启 agy 后用 /model 查看新模型；thinkingLevel 固定为写入时的档位。\n")
+process.stdout.write("警告：该配置未验证有效；请自行检查 agy 的 /model，不要依赖该格式。\n")
 for (const warning of warnings) process.stderr.write(`warn: ${warning}\n`)

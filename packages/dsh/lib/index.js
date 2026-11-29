@@ -16,6 +16,8 @@ export const Config = z.object({
 
 const TARGET_ADAPTER = "dsh-llm-pi-ai"
 const LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"]
+const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000
+const normalizeURL = (value) => typeof value === "string" ? value.replace(/\/+$/, "") : ""
 
 function cacheDir() {
   return (
@@ -72,19 +74,26 @@ export function narrowEfforts(model, levels) {
   return Object.keys(next).filter((level) => level !== "off").length > 0 ? next : false
 }
 
-function transformProviders(raw, cache) {
+export function transformProviders(raw, cache, ttlMs = DEFAULT_TTL_MS, now = Date.now()) {
   if (!raw || typeof raw !== "object" || !raw.providers || typeof raw.providers !== "object") {
     return raw
   }
+  if (typeof cache?.provider !== "string" || !cache.provider) return raw
   const providers = { ...raw.providers }
   let changed = false
 
   for (const [route, profile] of Object.entries(providers)) {
+    // A model id alone does not identify a gateway or its protocol.
+    if (route !== cache.provider) continue
     if (!profile || typeof profile !== "object" || !Array.isArray(profile.models)) continue
+    if (!cache.baseURL || !profile.baseURL || normalizeURL(cache.baseURL) !== normalizeURL(profile.baseURL)) continue
+    if (profile.api !== "openai-completions") continue
     const models = profile.models.map((model) => {
       if (!model || typeof model.id !== "string") return model
       const info = cache?.models?.[model.id]
-      if (!info || !Array.isArray(info.levels)) return model
+      const at = info?.at ?? cache.at
+      if (info?.source !== "validated" || !Array.isArray(info.levels) ||
+          !Number.isFinite(at) || at > now || now - at >= ttlMs) return model
       const reasoningEfforts = narrowEfforts(model, info.levels)
       if (reasoningEfforts === undefined) return model
       changed = true
@@ -146,7 +155,7 @@ export default {
           return raw
         }
         try {
-          const next = transformProviders(raw, cache)
+          const next = transformProviders(raw, cache, config?.ttlMs ?? DEFAULT_TTL_MS)
           if (config?.diag) {
             const before = []
             for (const profile of Object.values(raw?.providers ?? {})) {

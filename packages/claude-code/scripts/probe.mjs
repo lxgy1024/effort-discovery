@@ -47,6 +47,10 @@ let apiKey
 let models = args.models
 
 if (entry) {
+  if (entry.api && entry.api !== "anthropic") {
+    process.stderr.write(`provider "${providerID}" is not configured for Anthropic Messages\n`)
+    process.exit(2)
+  }
   baseURL = normalizeBaseURL(entry.baseURL ?? entry.url)
   apiKey = resolveSecret(entry.apiKey)
   if (models.length === 0) models = Array.isArray(entry.models) ? entry.models : []
@@ -75,12 +79,13 @@ for (const model of models) {
     model,
     headers: typeof entry?.headers === "object" && entry.headers ? entry.headers : {},
   })
-  const authoritative = findProbe(model, aliases)
+  const reference = findProbe(model, aliases)
   result.models[model] = {
     ...probed,
+    evidenceVersion: 2,
     alias: aliases[model] ?? null,
-    authoritativeLevels: authoritative?.levels ?? null,
-    authoritativeFrom: authoritative?.from ?? null,
+    referenceLevels: reference && !reference.direct ? reference.levels : null,
+    referenceFrom: reference && !reference.direct ? reference.from : null,
     unsupportedInClaude:
       probed.levels?.length > 0
         ? CLAUDE_LEVELS.filter((level) => !probed.levels.includes(level))

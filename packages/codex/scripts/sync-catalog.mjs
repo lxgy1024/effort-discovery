@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { catalogPath, cachePath, currentCatalog, patchCatalog, readJson, writeJson } from "./lib.mjs"
+import { catalogPath, cacheMatchesProvider, cachePath, currentCatalog, patchCatalog, readJson, writeJson } from "./lib.mjs"
 
 function parse(argv) {
   const args = {}
@@ -32,6 +32,10 @@ if (args.help) {
 const cache = readJson(cachePath())
 if (!cache?.models) {
   process.stderr.write(`no cache at ${cachePath()} — run probe.mjs first\n`)
+  process.exit(2)
+}
+if (!cacheMatchesProvider(cache)) {
+  process.stderr.write("cached provider/URL differs from current configuration — run probe.mjs again\n")
   process.exit(2)
 }
 

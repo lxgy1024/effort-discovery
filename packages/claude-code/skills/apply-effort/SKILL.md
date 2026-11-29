@@ -7,13 +7,13 @@ disable-model-invocation: false
 
 ## 计划中的改动（dry-run）
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/apply.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/apply.mjs"`
 
 ## 你的任务
 
-1. 先解释上面这份 dry-run 计划：哪个模型会被设成哪个 `maxEffortLevel`。
+1. 上面只显示默认 dry-run。需要 `--global` 或 `--model` 时，先用这些选项单独运行 dry-run；不要在预览阶段传 `--write`。
 2. 说明 `maxEffortLevel` 是 Claude Code 客户端侧的封顶：超过它的档位在 `/effort` 选择器里不再出现，
-   `--effort`/`/effort` 指定更高档位时按封顶值运行。
+   `--effort`/`/effort` 指定更高档位时按封顶值运行；不能删除低于上限的中间档位。
 3. **必须先获得用户明确同意**，才执行写入：
 
 ```

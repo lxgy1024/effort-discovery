@@ -1,7 +1,7 @@
 {
   "name": "effort-discovery",
-  "version": "0.5.0",
-  "description": "Discover which reasoning-effort levels your gateway model accepts, then cap Claude Code's /effort picker to the supported ones.",
+  "version": "0.5.2",
+  "description": "Report gateway effort evidence and optionally set Claude Code's maximum effort level.",
   "author": {
     "name": "tscgoods"
   },

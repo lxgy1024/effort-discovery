@@ -51,27 +51,39 @@ export function findProbe(modelID, aliases = {}) {
     if (!entries || typeof entries !== "object") continue
     for (const [key, value] of Object.entries(entries)) {
       if (!value || typeof value !== "object" || !("levels" in value)) continue
-      const match =
-        key === modelID ||
-        key === canonical ||
-        key.endsWith(`/${modelID}`) ||
-        key.endsWith(`/${canonical}`)
+      const direct = file === "claude-code.json" && key === modelID
+      // A different gateway/protocol is only a reference when explicitly mapped.
+      const match = direct || (typeof aliases[modelID] === "string" &&
+        (key === canonical || key.endsWith(`/${canonical}`)))
       if (match) {
         candidates.push({
+          direct,
+          provider: json.provider,
+          baseURL: json.baseURL,
           from: key,
           file,
           source: value.source ?? "unknown",
           levels: value.levels ?? null,
           at: value.at ?? 0,
+          evidenceVersion: value.evidenceVersion,
         })
       }
     }
   }
 
-  candidates.sort(
-    (a, b) => (b.levels?.length ?? 0) - (a.levels?.length ?? 0) || b.at - a.at,
-  )
+  candidates.sort((a, b) => Number(b.direct) - Number(a.direct) || b.at - a.at)
   return candidates[0]
+}
+
+/** Only reuse results for the currently configured Anthropic route. */
+export function probeMatchesGateway(cache) {
+  const config = loadConfig()
+  const entry = config.providers?.[cache?.provider]
+  if (entry && entry.api && entry.api !== "anthropic") return false
+  if (!entry && cache?.provider !== "claude-proxy") return false
+  const current = entry ? entry.baseURL ?? entry.url : claudeGateway().baseURL
+  return Boolean(normalizeBaseURL(cache?.baseURL) &&
+    normalizeBaseURL(cache.baseURL) === normalizeBaseURL(current))
 }
 
 /** 给出"实测支持"之外的 Claude 档位（即不该选的） */
@@ -190,8 +202,13 @@ export async function probeAnthropic({ baseURL, apiKey, model, headers = {}, lad
       ? { levels: null, source: `http-${r.status}`, at: Date.now() }
       : undefined
 
-  // 1) sentinel
-  const sentinel = await send("effort-discovery-probe")
+  // 1) The invalid value must actually be rejected as an effort error.
+  let sentinel = await send("effort-discovery-probe")
+  if (sentinel?.status === 400 && /effort-2025-11-24|anthropic-beta/i.test(sentinel.text) &&
+      !/output_config|does not support|unsupported|invalid value/i.test(sentinel.text)) {
+    withBeta = false
+    sentinel = await send("effort-discovery-probe")
+  }
   const fatalSentinel = fatal(sentinel)
   if (fatalSentinel) return fatalSentinel
   if (sentinel) {
@@ -200,16 +217,13 @@ export async function probeAnthropic({ baseURL, apiKey, model, headers = {}, lad
     }
     const listed = parseLevels(sentinel.text)
     if (listed) return { levels: listed, source: "validated", at: Date.now() }
-    if (
-      sentinel.status === 400 &&
-      /effort-2025-11-24|anthropic-beta/i.test(sentinel.text) &&
-      !/output_config|does not support|unsupported|invalid value/i.test(sentinel.text)
-    ) {
-      withBeta = false
-    }
+  }
+  if (!sentinel || ![400, 422].includes(sentinel.status) || !/effort/i.test(sentinel.text)) {
+    return { levels: null, source: sentinel ? `http-${sentinel.status}` : "error", at: Date.now() }
   }
 
-  // 2) ladder
+  // 2) Probe every value: success at one level does not imply lower ones work.
+  const accepted = []
   for (let index = 0; index < ladder.length; index++) {
     const result = await send(ladder[index])
     const fatalResult = fatal(result)
@@ -219,7 +233,8 @@ export async function probeAnthropic({ baseURL, apiKey, model, headers = {}, lad
       continue
     }
     if (result.status >= 200 && result.status < 300) {
-      return { levels: ladder.slice(index), source: "validated", at: Date.now() }
+      accepted.push(ladder[index])
+      continue
     }
 
     const mentionsBeta = /effort-2025-11-24|anthropic-beta/i.test(result.text)
@@ -233,18 +248,21 @@ export async function probeAnthropic({ baseURL, apiKey, model, headers = {}, lad
     if (result.status === 400 || result.status === 422) {
       const listed = parseLevels(result.text)
       if (listed) return { levels: listed, source: "validated", at: Date.now() }
-      if (!mentionsEffort && !mentionsBeta) unknown = true
+      // A generic model/auth error is not evidence against this effort value.
+      if (!/effort/i.test(result.text)) unknown = true
       continue
     }
     unknown = true
   }
 
-  return { levels: null, source: unknown ? "error" : "no-validation", at: Date.now() }
+  if (unknown) return { levels: null, source: "incomplete", at: Date.now() }
+  return { levels: accepted.length ? accepted : null, source: accepted.length ? "individual-2xx" : "no-validation", at: Date.now() }
 }
 
 export function capFromLevels(levels) {
   if (!Array.isArray(levels) || levels.length === 0) return undefined
-  return [...levels].sort((a, b) => EFFORT_ORDER.indexOf(a) - EFFORT_ORDER.indexOf(b)).at(-1)
+  return levels.filter((level) => CLAUDE_LEVELS.includes(level))
+    .sort((a, b) => EFFORT_ORDER.indexOf(a) - EFFORT_ORDER.indexOf(b)).at(-1)
 }
 
 /** 从 Claude 的 settings/env 里猜出网关地址、密钥和模型别名 */

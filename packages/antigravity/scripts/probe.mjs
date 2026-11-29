@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import {
-  AGY_LEVELS,
   agyAvailable,
   agySettingsPath,
   cachePath,
   loadConfig,
-  parseLevels,
+  evidenceFor,
   probeOpenAI,
   readJson,
   resolveSecret,
@@ -54,6 +53,10 @@ if (!entry) {
   )
   process.exit(2)
 }
+if (entry.api && entry.api !== "openai") {
+  process.stderr.write(`provider "${providerID}" is not configured for OpenAI-compatible requests\n`)
+  process.exit(2)
+}
 
 let models = args.models
 if (models.length === 0) {
@@ -78,6 +81,7 @@ const result = {
   provider: providerID,
   baseURL: entry.baseURL ?? entry.url,
   models:
+    previousCache?.provider === providerID && previousCache?.baseURL === (entry.baseURL ?? entry.url) &&
     previousCache?.models && typeof previousCache.models === "object"
       ? { ...previousCache.models }
       : {},
@@ -92,17 +96,15 @@ for (const model of models) {
   })
   const agy = args.agy ? agyAvailable(model) : undefined
 
-  // 网关不校验时，agy 自己的模型元数据是唯一可信来源
-  const gatewayLevels = Array.isArray(probed.levels) && probed.levels.length > 0 ? probed.levels : null
-  const authority = gatewayLevels ? "gateway" : Array.isArray(agy) && agy.length > 0 ? "agy" : null
-  const base = gatewayLevels ?? (Array.isArray(agy) && agy.length > 0 ? agy : null)
+  const observations = evidenceFor({ ...probed, agyAvailable: agy ?? null })
 
   result.models[model] = {
     ...probed,
     agyAvailable: agy ?? null,
-    authority,
-    /// 实际可用档位：网关证据优先，否则用 agy 自身元数据兜底
-    effective: base ? base.filter((level) => AGY_LEVELS.includes(level)) : null,
+    observedAt: Date.now(),
+    authority: observations.intersection !== null ? "intersection" : observations.gateway !== null ? "gateway" : observations.agy !== null ? "agy" : null,
+    // This comparison is meaningful only if the user confirms the two observations use the same route.
+    effective: observations.intersection,
   }
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
@@ -112,12 +114,14 @@ writeJson(cachePath(), result)
 if (args.json) {
   process.stdout.write(JSON.stringify(result, null, 2) + "\n")
 } else {
-  const rows = [["model", "gateway levels", "agy levels", "source"]]
+  const rows = [["model", "gateway levels", "agy levels", "intersection*", "source"]]
   for (const [model, info] of Object.entries(result.models)) {
+    const observations = evidenceFor(info)
     rows.push([
       model,
-      (info.effective ?? []).join(" ") || "(unknown)",
-      (info.agyAvailable ?? []).join(" ") || "-",
+      observations.gateway === null ? "(unknown)" : observations.gateway.join(" ") || "(none)",
+      observations.agy === null ? "(unknown)" : observations.agy.join(" ") || "(none)",
+      observations.intersection === null ? "(unknown)" : observations.intersection.join(" ") || "(none)",
       info.source,
     ])
   }
@@ -129,4 +133,5 @@ if (args.json) {
       row.map((cell, index) => String(cell ?? "").padEnd(widths[index])).join("  ") + "\n",
     )
   }
+  process.stdout.write("* 仅作对照；需自行确认 agy 和探测网关使用相同路由。\n")
 }

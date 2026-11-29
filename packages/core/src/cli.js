@@ -93,6 +93,12 @@ function runProbe(provider, modelID) {
   })
 }
 
+function cacheMatches(result, provider) {
+  return result?.evidenceVersion === 2 && result.api === provider.api &&
+    result.baseURL === provider.baseURL && Number.isFinite(result.at) &&
+    result.at <= Date.now() && Date.now() - result.at < DEFAULT_TTL_MS
+}
+
 function printTable(rows) {
   const headers = ["provider", "model", "levels", "source"]
   const table = [headers, ...rows]
@@ -175,12 +181,13 @@ async function main() {
 
     for (const modelID of models) {
       const cached = await cache.get(provider.id, modelID)
-      const fresh = cached && Date.now() - cached.at < DEFAULT_TTL_MS && command === "get"
+      const fresh = cacheMatches(cached, provider) && command === "get"
       let result = fresh ? cached : undefined
 
       if (!result) {
         const probed = await runProbe(provider, modelID)
-        result = probed.source === "error" && cached ? cached : probed
+        // Old cache entries may contain ladder levels inferred by earlier versions.
+        result = { ...probed, evidenceVersion: 2, api: provider.api, baseURL: provider.baseURL }
         if (result.source !== "error") await cache.set(provider.id, modelID, result)
       }
 
@@ -213,10 +220,10 @@ async function main() {
     const level = String(args.level).toLowerCase()
 
     const cached = await cache.get(provider.id, modelID)
-    let result = cached && Date.now() - cached.at < DEFAULT_TTL_MS ? cached : undefined
+    let result = cacheMatches(cached, provider) ? cached : undefined
     if (!result) {
       const probed = await runProbe(provider, modelID)
-      result = probed.source === "error" && cached ? cached : probed
+      result = { ...probed, evidenceVersion: 2, api: provider.api, baseURL: provider.baseURL }
       if (result.source !== "error") await cache.set(provider.id, modelID, result)
     }
 

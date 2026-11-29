@@ -19,12 +19,12 @@ node "${PLUGIN_ROOT}/scripts/probe.mjs" --agy --json
    - `gateway levels`：网关实测接受的档位（来自非法值错误回显）；
    - `agy levels`：agy 自己的 `/effort` 对同一模型给出的可用档位；
    - `source`：`validated` / `no-validation` / `http-*`。
-3. 说明交集：agi 菜单里能选、且网关真的接受的，才是安全选项。
-4. 如果 agy 的枚举比网关宽，提醒用户：选择多出来的档位会被网关拒绝或静默降级。
+3. 两边都有结果时才展示交集；同名模型可能走不同路由或协议，不能直接证明安全或生效。
+4. 如果声明不一致，提醒用户核对实际路由和网关行为。
 
 ## 规则
 
 - `no-validation` 表示网关接受任意值、无法确定真实支持范围——直说，不要猜。
 - 探测会真实发请求（每个模型最多 4 次，`max_tokens: 1`），只在自有网关上跑。
 - 不要把探测结果写进 agy 的 `settings.json`；`customModels` 生成属于单独的高级操作，需要用户明确同意。
-- 用户想把网关模型加进 agy 时，运行 `node "${PLUGIN_ROOT}/scripts/emit-custom-models.mjs"` 先看片段，确认后再 `--write`；明确说明 `thinkingLevel` 只能是 low/medium/high。
+- `customModels` 生成器是未验证的实验格式：1.5.14 曾测试无效，1.5.20 未验证；不要承诺写入后可用，只有明确同意时才能写配置。

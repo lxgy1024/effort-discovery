@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { capFromLevels, cachePath, claudeSettingsPath, readJson, writeJson } from "./lib.mjs"
+import { capFromLevels, cachePath, claudeSettingsPath, probeMatchesGateway, readJson, writeJson } from "./lib.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -34,6 +34,10 @@ if (!cache || !cache.models) {
   process.stderr.write(`no cache at ${cachePath()} — run probe.mjs first\n`)
   process.exit(2)
 }
+if (!probeMatchesGateway(cache)) {
+  process.stderr.write("cached gateway does not match current provider configuration — run probe.mjs again\n")
+  process.exit(2)
+}
 
 const settingsPath = claudeSettingsPath()
 const settings = readJson(settingsPath)
@@ -46,7 +50,9 @@ const selected = args.models.length > 0 ? args.models : Object.keys(cache.models
 const caps = {}
 for (const model of selected) {
   const info = cache.models[model]
-  if (!info) continue
+  // Older caches can contain inferred, untested levels.
+  if (!info || info.evidenceVersion !== 2 || !Number.isFinite(info.at) ||
+      info.at > Date.now() || Date.now() - info.at >= 6 * 60 * 60 * 1000) continue
   const cap = capFromLevels(info.levels)
   if (cap) caps[model] = cap
 }

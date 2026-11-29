@@ -136,6 +136,10 @@ if (!entry) {
   process.stderr.write("no provider: add one to ~/.config/effort-discovery.json\n")
   process.exit(2)
 }
+if (entry.api && entry.api !== "openai") {
+  process.stderr.write(`provider "${providerID}" is not configured for OpenAI-compatible requests\n`)
+  process.exit(2)
+}
 
 const models = args.models.length > 0 ? args.models : Array.isArray(entry.models) ? entry.models : []
 if (models.length === 0) {

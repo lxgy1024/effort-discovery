@@ -1,0 +1,47 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import plugin, { transformProviders } from "../lib/index.js"
+
+const now = 1_000_000
+const model = () => ({ id: "shared", reasoningEfforts: { off: null, low: "low", medium: "medium" } })
+const profile = (url = "https://gateway.test/v1", api = "openai-completions") => ({ baseURL: url, api, models: [model()] })
+const raw = () => ({ providers: { one: profile(), two: profile("https://other.test/v1") } })
+const cache = () => ({ at: now, provider: "one", baseURL: "https://gateway.test/v1/", models: { shared: { source: "validated", levels: ["low", "high"], at: now } } })
+
+test("dsh transforms only the matching gateway and protocol", () => {
+  const result = transformProviders(raw(), cache(), 1000, now)
+  assert.deepEqual(result.providers.one.models[0].reasoningEfforts, { off: null, low: "low", high: "high" })
+  assert.deepEqual(result.providers.two.models[0], model())
+  for (const changed of [
+    { provider: "two" },
+    { provider: undefined },
+    { baseURL: "https://wrong.test/v1" },
+  ]) assert.deepEqual(transformProviders(raw(), { ...cache(), ...changed }, 1000, now), raw())
+  const wrongApi = raw()
+  wrongApi.providers.one.api = "anthropic"
+  assert.deepEqual(transformProviders(wrongApi, cache(), 1000, now), wrongApi)
+})
+
+test("dsh rejects stale, missing, future and nonvalidated evidence", () => {
+  for (const info of [
+    { source: "validated", levels: ["low"], at: now - 1000 },
+    { source: "validated", levels: ["low"], at: now + 1 },
+    { source: "no-validation", levels: ["low"], at: now },
+    { source: "validated", levels: null, at: now },
+  ]) {
+    const data = cache()
+    data.models.shared = info
+    assert.deepEqual(transformProviders(raw(), data, 1000, now), raw())
+  }
+})
+
+test("dsh registers a global internal/config waterfall callback", () => {
+  let callback
+  plugin.apply({ on(event, handler, options) {
+    assert.equal(event, "internal/config")
+    assert.deepEqual(options, { global: true })
+    callback = handler
+  } }, { mode: "transform" })
+  const input = raw()
+  assert.equal(callback({ entry: { options: { name: "unrelated" } } }, () => input), input)
+})

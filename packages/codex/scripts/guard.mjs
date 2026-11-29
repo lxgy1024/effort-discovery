@@ -2,6 +2,7 @@
 import { existsSync, statSync } from "node:fs"
 import {
   cachePath,
+  cacheMatchesProvider,
   catalogPath,
   codexHome,
   configCatalogTarget,
@@ -12,11 +13,11 @@ import {
 
 const HELP = `用法: node guard.mjs [--write] [--watch] [--json]
 
-防止 cc-switch 等工具重新生成 catalog 后档位被覆盖回错误值。
+在确认缓存适用于当前路由后，修补 cc-switch 等工具重新生成的 catalog。
 
 原理：不论 config.toml 的 model_catalog_json 指向哪份文件，直接把
 ${cachePath()} 里的实测档位【就地修补】进那份文件本身（cc-switch 的文件也修），
-这样指针被改来改去都无所谓，文件内容永远是对的。同时修补 ${catalogPath()} 副本。
+同时修补 ${catalogPath()} 副本。只读取 config.toml 中的路径，不能识别所有 profile 覆盖。
 
   （无参数）  dry-run，只显示会修什么
   --write     实际修补一次
@@ -55,6 +56,7 @@ function repair({ write }) {
   if (!cache?.models) {
     return { error: `no cache at ${cachePath()} — run probe.mjs first` }
   }
+  if (!cacheMatchesProvider(cache)) return { error: "cached provider/URL differs from current configuration — run probe.mjs again" }
   const report = []
   for (const file of targetFiles()) {
     if (!existsSync(file)) {
@@ -84,7 +86,7 @@ function print(result, write) {
       continue
     }
     if (entry.changes.length === 0) {
-      process.stdout.write(`ok   ${entry.file} (already correct)\n`)
+      process.stdout.write(`skip ${entry.file} (no applicable changes; cache may be stale or unmatched)\n`)
       continue
     }
     for (const change of entry.changes) {

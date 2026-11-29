@@ -1,6 +1,6 @@
 # @tscgoods/opencode-effort-discovery
 
-OpenCode 插件：让 `/models` 里的 reasoning effort 档位**只**出现你的网关真正接受的那些。
+OpenCode 插件：根据网关错误回显、目录或手动覆盖更新模型的 reasoning effort variant。证据不足时不改，声明不保证推理效果。
 
 ## 安装
 
@@ -10,7 +10,7 @@ OpenCode 插件：让 `/models` 里的 reasoning effort 档位**只**出现你�
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
     {
-      "package": "@tscgoods/opencode-effort-discovery@0.3.0",
+      "package": "@tscgoods/opencode-effort-discovery",
       "options": {
         "providers": ["ts-dpsk"],
         "debug": false
@@ -46,5 +46,5 @@ OpenCode 插件：让 `/models` 里的 reasoning effort 档位**只**出现你�
 ## 注意
 
 - 密钥支持明文、`{env:NAME}`、`!command` 三种写法（与 OpenCode provider 配置一致）。
-- 遇到 429/5xx 会保留旧结论并退避重试，不会把免费额度打光。
+- 遇到 429/5xx 会保留旧结论并退避重试；探测是真实请求，可能产生费用。
 - 如果某个会话固定了一个被判定不可用的档位，会报 `VariantUnavailableError`，重新选一次模型即可。

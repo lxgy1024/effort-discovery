@@ -1,6 +1,6 @@
 # @tscgoods/codex-effort-discovery
 
-Codex CLI 插件：探测网关真正接受的 reasoning effort 档位，然后生成/更新一份 **model catalog**，让 Codex 的档位菜单只出现这些档位。
+Codex CLI 插件：根据网关错误回显或原生 catalog，生成/更新一份 **model catalog**。需自行确认探针与 Codex 使用同一路由和协议。
 
 ## 为什么需要
 
@@ -34,13 +34,13 @@ node scripts/sync-catalog.mjs --write
 #    model_catalog_json = 'C:\Users\<you>\.codex\model-catalogs\efforts.json'
 ```
 
-插件还提供 `/efforts` 命令和 `effort-probe` 技能，让 agent 代跑这两步。
+插件提供 `effort-probe` 技能；`commands/efforts.md` 是兼容性参考文件，当前 Codex 插件文档没有将其列为支持的插件组件，不能保证 `/efforts` 可用。
 
 ## 防覆盖：guard.mjs
 
 cc-switch 之类的工具会**重新生成自己的 catalog 文件并把 config.toml 的指针改回去**，
 导致修好的档位被覆盖。`guard.mjs` 的思路是不跟它抢指针——不论 config 指向哪份文件，
-直接**就地**把实测档位修补进那份文件本身（cc-switch 的文件也修），指针改不改都无所谓：
+直接**就地**把缓存档位修补进那份文件本身（cc-switch 的文件也修）。目前只检查用户级 `config.toml`，不解析 profile 等覆盖项，使用前应确认实际路径：
 
 ```powershell
 # 查看会修什么（dry-run）
@@ -64,16 +64,16 @@ node scripts/probe.mjs; node scripts/guard.mjs --write
 
 ## 哪个证据可信
 
-DeepSeek 官方文档（https://api-docs.deepseek.com/zh-cn/guides/thinking_mode）明确写着 `reasoning_effort` 只接受 `low / high / max`，`medium` 和 `xhigh` 都会被映射成 `high`；Anthropic 格式是 `none/low/high/max`。
+证据按网关和协议分别看待：同名模型在不同代理、不同协议下可能有不同处理。Codex 通常使用 Responses，脚本的主动探针使用 Chat Completions，**不能默认两者等价**。
 
-但网关的原生 catalog（cc-switch 生成的 `/v1/models`）给 deepseek 标的是 `low/medium/high/xhigh`——**这个 catalog 是错的，而且漏了 max**，导致 Codex 菜单里选不到 max。
+某个网关的原生 catalog 与错误回显可能不一致；这并不能单独证明另一条协议路由的 catalog 错误。
 
 因此 `probe.mjs` 的默认优先级是：
 
-1. **上游错误回显**（`/v1/chat/completions` 的非法值 400，反映实际接受的档位）→ `source: validated`；
+1. **上游错误回显**（`/v1/chat/completions` 的非法值错误，反映该路由的声明）→ `source: validated`；
 2. **原生 catalog** 兜底（错误回显拿不到时）→ `source: native-catalog`。
 
-`none` 会被过滤掉（Codex 的 `supported_reasoning_levels` 不接受它），最终 deepseek 得到 `low/high/max`。`--no-native` 保留作"只看错误回显"的诊断开关。若网关原生 catalog 与错误回显一致，两者结果相同，无副作用。
+脚本只写已知的普通档位，忽略 `none` 和未知值；没有可写档位时保留原菜单。旧版缓存和超过 6 小时的结果需要重新探测，配置的 provider 与 URL 不匹配时也不会写入。`--no-native` 只看错误回显；自动回显优先的结果写入前必须人工确认适用于 Codex 实际路由。模型 slug 只做精确匹配，不按同名后缀跨 provider 匹配。
 
 ## 更省事的替代
 
@@ -85,10 +85,10 @@ base_url = "http://127.0.0.1:7891/v1"
 model_catalog_url = "http://127.0.0.1:7891/v1/models"   # 必须与 base_url 同源同端口
 ```
 
-但本例中 cc-switch 的 catalog 是错的，所以要用插件生成并写入正确的 catalog。
+cc-switch 等工具可能重新生成 catalog；写入前应先核对来源。
 
 ## 注意
 
 - Codex 只在启动时读 catalog，改完需要重开会话。
-- 只有 `ultra` 会被 Codex 重映射；其余值（包括非法值）会原样发给上游，上游 400 会直接变成 `turn.failed`。所以 catalog 写得准很关键。
+- 本机 0.172.0 的内置 catalog 包含 `ultra`（自动任务委派语义）；脚本不会从网关回显中自动生成该项。
 - `(unknown)` 的模型不会被写进 catalog，保留原值。

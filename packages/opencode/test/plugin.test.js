@@ -1,0 +1,36 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+test("OpenCode V2 registers a synchronous model transform with overrides", { skip: Number(process.versions.node.split(".")[0]) < 22 }, async () => {
+  const { default: plugin } = await import("../src/index.ts")
+  let transform
+  const ctx = {
+    options: { providers: ["example"], overrides: { example: { model: ["low", "high"] } } },
+    storage: {
+      scan: async () => ({ entries: [] }),
+      get: async () => ({ at: Date.now(), owner: {}, byProvider: {} }),
+      set: async () => {},
+    },
+    provider: { list: async () => ({ data: [{ id: "example", settings: {} }] }) },
+    model: {
+      transform: async (fn) => { transform = fn },
+      reload: async () => {},
+      list: async () => ({ data: [{ id: "model", providerID: "example" }] }),
+    },
+  }
+  await plugin.setup(ctx)
+  const model = { id: "model", providerID: "example", variants: [{ id: "medium" }] }
+  transform({
+    provider: { list: () => [{ provider: { id: "example" } }] },
+    list: () => [model],
+    update: (providerID, modelID, update) => {
+      assert.equal(providerID, "example")
+      assert.equal(modelID, "model")
+      update(model)
+    },
+  })
+  assert.deepEqual(model.variants, [
+    { id: "low", settings: { reasoningEffort: "low" } },
+    { id: "high", settings: { reasoningEffort: "high" } },
+  ])
+})

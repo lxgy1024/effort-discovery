@@ -1,7 +1,7 @@
 {
   "name": "effort-discovery",
   "private": true,
-  "version": "0.4.8",
+  "version": "0.5.2",
   "description": "Discover the reasoning effort levels your provider actually accepts, and wire them into OpenCode, Claude Code, Codex, DeepSeek Harness and Antigravity CLI.",
   "type": "module",
   "workspaces": [
@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "probe": "node packages/core/src/cli.js probe",
-    "test": "node --test packages/core/test/*.test.js"
+    "test": "node --test packages"
   },
   "engines": {
     "node": ">=20"

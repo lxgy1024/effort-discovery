@@ -45,6 +45,13 @@ export function loadConfig() {
   return config && typeof config === "object" ? config : {}
 }
 
+export function cacheMatchesProvider(cache) {
+  const entry = loadConfig().providers?.[cache?.provider]
+  const clean = (value) => typeof value === "string" ? value.replace(/\/+$/, "") : ""
+  return Boolean(entry && (!entry.api || entry.api === "openai") && clean(cache?.baseURL) &&
+    clean(cache.baseURL) === clean(entry.baseURL ?? entry.url))
+}
+
 export function resolveSecret(value) {
   if (typeof value !== "string") return undefined
   const raw = value.trim()
@@ -145,30 +152,20 @@ export async function nativeCatalog({ baseURL, apiKey, headers = {}, timeoutMs =
 
 /**
  * 把探测缓存里的正确档位修补进 catalog（就地修改传入对象）。
- * cacheModels 的键可能是带 provider 前缀的 slug（ccs-newapi/xxx），也可能是裸模型 id；
- * catalog slug 先精确匹配，再按 "/" 后缀退化匹配。
+ * 只按 slug 精确匹配；相同后缀可能代表不同 provider 或路由。
  * 返回变更列表。
  */
-export function patchCatalog(catalog, cacheModels) {
+export function patchCatalog(catalog, cacheModels, now = Date.now()) {
   const changes = []
   if (!catalog?.models || !cacheModels) return changes
 
-  const lookup = (slug) => {
-    const exact = cacheModels[slug]
-    if (exact) return exact
-    const bare = String(slug).split("/").pop()
-    // 裸 id 匹配：缓存键自身是裸 id，或者缓存键的后缀等于裸 id
-    const candidates = Object.entries(cacheModels).filter(([key]) => {
-      const tail = key.split("/").pop()
-      return key === bare || tail === bare
-    })
-    return candidates.length === 1 ? candidates[0][1] : undefined
-  }
-
   for (const model of catalog.models) {
-    const info = lookup(model.slug)
-    if (!info?.levels?.length) continue
-    const desired = info.levels.filter((level) => level !== "off")
+    const info = cacheModels[model.slug]
+    if (info?.evidenceVersion !== 2 || !["validated", "native-catalog"].includes(info.source) || !info?.levels?.length ||
+        !Number.isFinite(info.at) || info.at > now || now - info.at >= 6 * 60 * 60 * 1000) continue
+    const desired = [...new Set(info.levels.filter((level) => CODEX_EFFORTS.includes(level)))]
+    // Unknown/non-representable values must never produce an invalid or empty catalog.
+    if (desired.length === 0) continue
     const before = (model.supported_reasoning_levels ?? []).map((item) =>
       typeof item === "string" ? item : item.effort,
     )
@@ -199,10 +196,9 @@ export function configCatalogTarget() {
 
 /** 读取当前生效的 catalog（codex debug models 优先，其次 config.toml 的 model_catalog_json） */
 export function currentCatalog() {
-  const config = readFileSync(join(codexHome(), "config.toml"), "utf8")
-  const match = /^\s*model_catalog_json\s*=\s*['"](.+?)['"]/m.exec(config)
-  const fromConfig = match ? readJson(match[1].replace(/\\\\/g, "\\")) : undefined
-  if (fromConfig?.models) return { catalog: fromConfig, source: match[1] }
+  const target = configCatalogTarget()
+  const fromConfig = target ? readJson(target) : undefined
+  if (fromConfig?.models) return { catalog: fromConfig, source: target }
 
   try {
     const output = execSync("codex debug models", { encoding: "utf8", timeout: 60_000, windowsHide: true })

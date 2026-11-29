@@ -9,14 +9,14 @@ Codex 的档位列表来自 **model catalog**（`model_catalog_json`），插件
 
 ## 步骤
 
-1. 探测（先试网关原生 catalog，失败再发极小请求）：
+1. 获取网关原生 catalog，并用 Chat Completions 发极小请求；Codex 的 Responses 路由可能不同：
 
 ```bash
 node "${PLUGIN_ROOT}/scripts/probe.mjs" --json
 ```
 
 2. 就地修补 catalog（默认 dry-run）。guard 会修「config 当前指向的文件」+ efforts.json，
-   不论指针指向哪，文件内容都是对的——能抵抗 cc-switch 重新生成 catalog 造成的覆盖：
+   但结果仅按精确 slug 修补，且必须人工确认路由对应关系：
 
 ```bash
 node "${PLUGIN_ROOT}/scripts/guard.mjs"
@@ -47,6 +47,7 @@ model_catalog_json = 'C:\Users\<you>\.codex\model-catalogs\efforts.json'
 ## 规则
 
 - `(unknown)` 的模型不要写 catalog，保留原值。
+- 不要把 Chat Completions 或其他代理的回显自动视为 Responses 路由的确证。
 - 不要删 `off`/`minimal` 之类没探测到的档位之外的内容；只替换 `supported_reasoning_levels` 和必要的 `default_reasoning_level`。
 - catalog 是整体替换文件：务必从当前生效的 catalog 复制后再改（脚本已经这么做）。
 - 改动 `config.toml` 属于用户配置，必须先征得同意。

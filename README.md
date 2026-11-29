@@ -1,6 +1,6 @@
 # effort-discovery
 
-探测「你的网关到底接受哪些 reasoning effort 档位」，并把结果接到各个 AI CLI —— 让每个工具只展示模型真正支持的档位，而不是猜。
+读取网关对 reasoning effort 档位的错误回显或目录声明，并把证据接到各个 AI CLI。不同宿主能控制的菜单不同，证据也不保证实际推理效果。
 
 ```
 packages/core          @tscgoods/effort-discovery-core           共享探测/目录/缓存 + CLI
@@ -22,7 +22,7 @@ level "x" not supported, valid levels: none, low, high, max
 unknown variant `x`, expected one of `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`
 ```
 
-本项目就发一个带非法值的 `max_tokens: 1` 请求，把这段回显变成每个宿主的档位配置。探测不到就**不猜、不改**。
+OpenAI 兼容探针会发送带非法值的 `max_tokens: 1` 请求；Anthropic 探针在必要时逐档发送真实请求。无可信证据时不自动改菜单。错误回显只是该协议和路由的声明，不能证明推理效果，也不能自动套用到其他网关。
 
 ## 共享配置
 
@@ -59,9 +59,9 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 | 宿主 | 安装 | 效果 |
 | --- | --- | --- |
-| OpenCode | `"plugins": [{ "package": "@tscgoods/opencode-effort-discovery" }]` | 模型 variant 精确等于实测档位 |
+| OpenCode | `"plugins": [{ "package": "@tscgoods/opencode-effort-discovery" }]` | 有证据时更新模型 variant；也支持手动覆盖及目录回退 |
 | Claude Code | `claude --plugin-dir <pkg>` 或 marketplace | `/effort-discovery:probe-effort`、`apply-effort`，会话注入档位 |
-| Codex | `codex plugin marketplace add …` + `codex plugin add` | 探测并生成 `model_catalog_json`，菜单只留实测档位 |
+| Codex | `codex plugin marketplace add …` + `codex plugin add` | 生成 `model_catalog_json`；需自行核对探针与 Codex 路由一致 |
 | DeepSeek Harness | `dsh plugin --profile web add @tscgoods/dsh-effort-discovery` | 收窄 `llm-pi-ai` 的 `reasoningEfforts` |
 | Antigravity | `agy plugin install ./packages/antigravity` | 注入档位 + `/effort-probe` 技能 + 不支持档位提醒 |
 
@@ -69,29 +69,29 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 ## 兼容性与能力边界
 
-以下版本上实际跑过（2026-11-26）：
+2026-11-30 复核的本机版本；清单校验、离线测试和宿主内菜单验证分别注明：
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
-| OpenCode | 2.4.1 | 直接把 model variant 改成实测档位 | — |
-| DeepSeek Harness | 0.2.2-rc.5 | 配置变换收窄 Effort 菜单 | 用了内部 `internal/config` 事件，升级需复核 |
-| Codex CLI | 0.172.0 | 生成/同步 `model_catalog_json`，菜单随之变化 | 不能改固定枚举；catalog 只在启动时读 |
-| Claude Code | 2.1.332 | 别名映射 + 会话注入实测档位提醒 | 客户端枚举固定为前缀，删不掉中间档位 |
-| Antigravity CLI | 1.5.16 | 报告内置模型实测档位 + 提醒 | 改不了档位枚举，也无法把网关模型加进 `/model` |
+| OpenCode | 2.4.2；npm latest 2.4.3 | V2 transform API 对照官方文档；旧版 2.4.1 曾实测菜单 | 2.4.3 未在本机运行验证 |
+| DeepSeek Harness | 0.2.3-alpha.3；latest 0.2.2-rc.5 | 配置回调离线测试；宿主 `--dump-config` 确认已安装旧包 | 内部 `internal/config` 接口，新代码尚未做宿主内菜单验证 |
+| Codex CLI | 0.172.0 | 内置 catalog 与离线修补测试 | catalog 启动时读取；Chat Completions 与 Responses 不能直接等同 |
+| Claude Code | 2.1.332 | `claude plugin validate --strict` 通过（图标警告）；旧版曾实测菜单 | 上限不能删除中间档位；跨协议别名只是参考 |
+| Antigravity CLI | 1.5.20 | `agy plugin validate --strict` 通过（无图标提示）；`/effort` 内置命令自报档位；离线证据对照测试 | 菜单无法由 hook 更改；customModels 在 1.5.14 未生效，1.5.20 未验证 |
 
-共同限制：探测靠上游错误回显；网关"接受一切"时会诚实标记为 `no-validation`，不编造档位。
+共同限制：非法值返回 2xx 时标记为 `no-validation`；单档 2xx 也不证明实际生效。宿主内新版本插件和真实网关请求未在本次复核中执行，且不会自动更新已安装插件。
 
 ## 开发
 
 ```bash
 npm install
-node --test packages/core/test/*.test.js
+npm test
 node packages/core/src/cli.js probe --provider <id> --json
 ```
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：推 `vX.Y.Z` tag，CI 发布同版本的所有包并创建 GitHub Release。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：工作区准备的六包版本为 `0.5.2`（尚未发布）；将来推 `v0.5.2` tag 后由 CI 发布同版本包并创建 GitHub Release。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 

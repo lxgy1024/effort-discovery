@@ -1,10 +1,10 @@
 # @tscgoods/claude-code-effort-discovery
 
-Claude Code 插件：探测你的网关对每个模型**真正接受**的 reasoning effort 档位，并把 `/effort` 收窄到这些档位。
+Claude Code 插件：探测 Anthropic Messages 路由的 effort 声明，提供会话提示和可选的上限配置。固定菜单不能表达任意档位集合。
 
 Claude Code 2.1.x 里 effort 是 `low / medium / high / xhigh / max`（客户端固定枚举），但网关不一定会全部接受。插件做三件事：
 
-1. **探测**：对 `{ANTHROPIC_BASE_URL}/v1/messages` 用 `output_config.effort` 从 `max` 往 `low` 逐级试，2xx 即视为可用；
+1. **探测**：先发送非法 `output_config.effort`，再根据错误回显或逐档请求收集证据；单档 2xx 不保证实际生效；
 2. **报告**：会话启动 / 切换模型时，把“当前模型支持哪些档位”作为 systemMessage + additionalContext 交给 Claude；
 3. **收窄**：按需把 `maxEffortLevel` 写进 `~/.claude/settings.json`，让 `/effort` 选择器不再展示高于实测上限的档位。
 
@@ -33,7 +33,7 @@ Claude Code 2.1.x 里 effort 是 `low / medium / high / xhigh / max`（客户端
 
 Claude 的网关别名（如 `ccs-claude-newapi--deepseek-v4.1-flash-1017[1m]`）通常**不校验** `output_config.effort`——传 `bogus` 也返回 200。这时插件只能诚实报 `no-validation`，不会凭空写档位。
 
-如果你在**另一个 OpenAI 兼容网关**上已经探测到同一模型的真实档位，可以在共享配置里建立别名映射，让会话启动时注入真相：
+如果你在**另一个 OpenAI 兼容网关**上探测过同名模型，可以建立别名映射，作为会话提示中的参考：
 
 ```jsonc
 // ~/.config/effort-discovery.json
@@ -44,10 +44,10 @@ Claude 的网关别名（如 `ccs-claude-newapi--deepseek-v4.1-flash-1017[1m]`�
 }
 ```
 
-插件会读 `~/.cache/effort-discovery/` 下所有缓存（`cache.json` / `dsh.json` / `claude-code.json`），按别名找到实测档位，在 SessionStart 注入：
+插件读取 `cache.json` / `dsh.json` / `claude-code.json`。只有明确配置别名才查找其他路由的数据；同名不代表协议和路由相同，参考证据不会覆盖本路由结果：
 
 ```
-⚠ 不要选 medium / xhigh：Claude 的选择器仍会显示它们，但网关实测不支持/会忽略。
+别名对应的其他网关/协议仅供参考；不能作为当前路由的支持结论。
 ```
 
 **注意**：Claude Code 只有 `maxEffortLevel`（上限封顶）一个杠杆，没法隐藏中间档位；这个方案是"注入提醒"，不改选择器。
@@ -93,7 +93,8 @@ Claude Code 的档位枚举固定为 `low / medium / high / xhigh / max`，选�
 开发期（就地加载，改完 `/reload-plugins` 生效）：
 
 ```powershell
-claude --plugin-dir C:\Users\蒋老师\projects\opencode-effort-discovery\packages\claude-code
+# 在仓库根目录执行
+claude --plugin-dir (Join-Path (Get-Location) 'packages\claude-code')
 ```
 
 从 npm 安装后本地加载：
@@ -128,6 +129,6 @@ node packages\claude-code\scripts\apply.mjs --write    # 写入 + 备份
 
 ## 注意
 
-- 探测是**真实请求**（`max_tokens: 16`），每个模型最多 5 次；请只在自有网关上用。
-- 网关若“接受任何值但不生效”，探测会得到 `validated` 但可能是假象——README 里不掩饰这点，脚本支持逐级证据（`source` 字段）供你判断。
+- 探测是**真实请求**（`max_tokens: 16`），最多 1 次非法值 + 5 次逐档请求；兼容 beta 头时可能额外重试。只在获授权的网关上使用，可能产生费用。
+- 非法值返回 2xx 为 `no-validation`；逐档成功为 `individual-2xx`，不保证实际生效。旧版或超过 6 小时的 Claude 缓存不会用于报告当前档位或写入上限；需重新探测。会话提示还核对当前 Claude 路由。
 - 插件不会自动改 `settings.json`：写入只发生在你显式执行 `--write` 或调用 apply 技能时。

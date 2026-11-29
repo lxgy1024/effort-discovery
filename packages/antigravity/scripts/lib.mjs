@@ -1,9 +1,36 @@
-import { execSync } from "node:child_process"
+import { execFileSync, execSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 
 export const AGY_LEVELS = ["low", "medium", "high", "xhigh", "max"]
+
+/** These are separate observations; an intersection does not establish routing equivalence. */
+export function evidenceFor(info) {
+  const gateway = info?.source === "validated" && Array.isArray(info.levels) && info.levels.length
+    ? info.levels.filter((level) => AGY_LEVELS.includes(level))
+    : null
+  const agy = Array.isArray(info?.agyAvailable)
+    ? info.agyAvailable.filter((level) => AGY_LEVELS.includes(level))
+    : null
+  return {
+    gateway,
+    agy,
+    intersection: gateway !== null && agy !== null ? gateway.filter((level) => agy.includes(level)) : null,
+  }
+}
+
+export function matchingModel(entries, modelName) {
+  if (typeof modelName !== "string" || !modelName) return undefined
+  return entries.find(([model]) => model === modelName)
+}
+
+export function cacheMatchesProvider(cache) {
+  const entry = loadConfig().providers?.[cache?.provider]
+  const clean = (value) => typeof value === "string" ? value.replace(/\/+$/, "") : ""
+  return Boolean(entry && (!entry.api || entry.api === "openai") && clean(cache?.baseURL) &&
+    clean(cache.baseURL) === clean(entry.baseURL ?? entry.url))
+}
 
 export function configPath() {
   return (
@@ -124,13 +151,11 @@ export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeou
   return sawOk ? { levels: null, source: "no-validation", at: Date.now() } : last
 }
 
-/** 用 agy 自己回答“这个模型支持哪些档位”（不联网，agi 的模型元数据说了算） */
+/** Query agy's /effort command. It may perform host initialization or network requests. */
 export function agyAvailable(model) {
   try {
-    const output = execSync(
-      `agy -p "/effort" --output-format json --model ${JSON.stringify(model)}`,
-      { encoding: "utf8", timeout: 60_000, windowsHide: true },
-    )
+    const output = execFileSync("agy", ["-p", "/effort", "--output-format", "json", "--model", model],
+      { encoding: "utf8", timeout: 60_000, windowsHide: true })
     const json = JSON.parse(output.trim().split("\n").at(-1))
     const data = json?.command?.data
     if (!data) return undefined
