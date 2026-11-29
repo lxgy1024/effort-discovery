@@ -60,6 +60,10 @@ CI 跑完后该包的 npm 版本和 GitHub Release 使用同一个 tag（其它�
 
 Actions → release → Run workflow，填 tag 即可重跑（已存在的包会跳过，Release 已存在也跳过）。
 
+## npm 暂存版本（E409）
+
+如果 publish 报 `E409 Cannot publish over previously staged version`，说明该版本已被 npm 暂存但未公开。用有 2FA 的 npm 账号运行 `npm stage list`，确认后 `npm stage approve <stage-id>`；也可以 bump patch 版本重发。CI 的 OIDC 发布不提供 stage 管理权限。Registry 可见性检查失败时，工作流现在会停止，不再创建缺包的 Release。
+
 ## 旧包
 
 `opencode-effort-discovery`（无 scope）是早期版本，已 `npm deprecate`，请改用 `@tscgoods/opencode-effort-discovery`。
