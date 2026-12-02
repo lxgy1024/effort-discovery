@@ -78,13 +78,14 @@ jobs:
             name="$(node -p "require('./$manifest').name")"
             [ "$(node -p "require('./$manifest').version")" = "$version" ] || continue
             ok=0
-            for attempt in $(seq 1 12); do
+            # npm 的处理延迟经常超过 2 分钟
+            for attempt in $(seq 1 36); do
               if npm pack "${name}@${version}" --dry-run --silent >/dev/null 2>&1; then
                 echo "$name@$version tarball downloadable"
                 ok=1
                 break
               fi
-              echo "$name@$version attempt $attempt: tarball not ready, waiting 10s"
+              echo "$name@$version attempt $attempt/36: tarball not ready, waiting 10s"
               sleep 10
             done
             if [ "$ok" != "1" ]; then
