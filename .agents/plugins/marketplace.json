@@ -8,7 +8,7 @@
       "name": "effort-discovery",
       "source": {
         "source": "local",
-        "path": "../../packages/codex"
+        "path": "./packages/codex"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -1,0 +1,16 @@
+{
+  "name": "effort-discovery-local",
+  "description": "Reasoning effort evidence plugins for AI CLIs",
+  "owner": {
+    "name": "tscgoods",
+    "url": "https://github.com/lxgy1024/effort-discovery"
+  },
+  "plugins": [
+    {
+      "name": "effort-discovery",
+      "source": "./packages/claude-code",
+      "description": "Report gateway effort evidence and optionally cap Claude Code's maximum effort level.",
+      "category": "Productivity"
+    }
+  ]
+}
