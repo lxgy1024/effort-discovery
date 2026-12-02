@@ -104,7 +104,11 @@ npm i -g @tscgoods/claude-code-effort-discovery
 claude --plugin-dir "$env:APPDATA\npm\node_modules\@tscgoods\claude-code-effort-discovery"
 ```
 
-或放进 marketplace 后 `claude plugin install`。
+或从 GitHub marketplace 一步到位安装：
+
+```
+/plugin install effort-discovery --marketplace lxgy1024/effort-discovery
+```
 
 ## 用法
 

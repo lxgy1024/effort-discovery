@@ -450,6 +450,13 @@ export default Plugin.define({
               break
             }
 
+            // 网关可能暂时放行非法值（no-validation）或改行为：不能把已验证证据冲成 unknown。
+            // 新结果为 validated 才写入存储；否则保留上一条 validated 证据。
+            if (result.source !== "validated" && previous?.source === "validated") {
+              log(provider.id, modelID, "keep validated evidence over", result.source)
+              continue
+            }
+
             const before = previous?.levels?.join(",") ?? "<none>"
             const after = result.levels?.join(",") ?? "<none>"
             if (before !== after) changed = true
