@@ -161,40 +161,43 @@ export async function probeEffort(input: {
   let sawOk = false
   const candidates: string[][] = []
 
-  for (const sentinel of ["opencode-probe", "ultra", "maximum", "bogus"]) {
-    let response: Response
-    try {
-      response = await fetch(`${input.baseURL}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: input.modelID,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          stream: false,
-          reasoning_effort: sentinel,
-        }),
-        signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-      })
-    } catch {
-      last = { levels: null, source: "error", at: Date.now() }
-      continue
-    }
+  // 同一网关可能在不同请求间给出不同列表；两轮内取到窄交集就停。
+  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
+    for (const sentinel of ["opencode-probe", "ultra", "maximum", "bogus"]) {
+      let response: Response
+      try {
+        response = await fetch(`${input.baseURL}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: input.modelID,
+            messages: [{ role: "user", content: "ping" }],
+            max_tokens: 1,
+            stream: false,
+            reasoning_effort: sentinel,
+          }),
+          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+        })
+      } catch {
+        last = { levels: null, source: "error", at: Date.now() }
+        continue
+      }
 
-    const text = await response.text()
-    if (response.ok) {
-      sawOk = true
-      continue
-    }
+      const text = await response.text()
+      if (response.ok) {
+        sawOk = true
+        continue
+      }
 
-    const levels = parseLevels(text)
-    if (levels) {
-      candidates.push(levels)
-      continue
-    }
+      const levels = parseLevels(text)
+      if (levels) {
+        candidates.push(levels)
+        continue
+      }
 
-    last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-    if ([401, 403, 429].includes(response.status)) return last
+      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
+      if ([401, 403, 429].includes(response.status)) return last
+    }
   }
 
   const levels = pickLevels(candidates)

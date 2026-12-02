@@ -7,7 +7,8 @@ export const AGY_LEVELS = ["low", "medium", "high", "xhigh", "max"]
 
 /** These are separate observations; an intersection does not establish routing equivalence. */
 export function evidenceFor(info) {
-  const gateway = info?.source === "validated" && Array.isArray(info.levels) && info.levels.length
+  const credible = info?.source === "validated" || info?.keptLevels === true
+  const gateway = credible && Array.isArray(info.levels) && info.levels.length
     ? info.levels.filter((level) => AGY_LEVELS.includes(level))
     : null
   const agy = Array.isArray(info?.agyAvailable)
@@ -130,38 +131,40 @@ export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeou
   let sawOk = false
   const candidates = []
 
-  for (const sentinel of sentinels) {
-    let response
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-          ...headers,
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          stream: false,
-          reasoning_effort: sentinel,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-    } catch {
-      last = { levels: null, source: "error", at: Date.now() }
-      continue
+  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
+    for (const sentinel of sentinels) {
+      let response
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+            ...headers,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: "ping" }],
+            max_tokens: 1,
+            stream: false,
+            reasoning_effort: sentinel,
+          }),
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+      } catch {
+        last = { levels: null, source: "error", at: Date.now() }
+        continue
+      }
+      const text = await response.text()
+      if (response.ok) { sawOk = true; continue }
+      const levels = parseLevels(text)
+      if (levels) {
+        candidates.push(levels)
+        continue
+      }
+      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
+      if ([401, 403, 429].includes(response.status)) return last
     }
-    const text = await response.text()
-    if (response.ok) { sawOk = true; continue }
-    const levels = parseLevels(text)
-    if (levels) {
-      candidates.push(levels)
-      continue
-    }
-    last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-    if ([401, 403, 429].includes(response.status)) return last
   }
   const levels = pickLevels(candidates)
   if (levels) return { levels, source: "validated", at: Date.now() }

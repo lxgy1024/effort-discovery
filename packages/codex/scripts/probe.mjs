@@ -5,6 +5,7 @@ import {
   loadConfig,
   nativeCatalog,
   probeOpenAI,
+  readJson,
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
@@ -64,6 +65,12 @@ const native = args.noNative ? undefined : await nativeCatalog({ baseURL, apiKey
 const configured = args.models.length > 0 ? args.models : Array.isArray(entry.models) ? entry.models : []
 const models = [...new Set([...Object.keys(native ?? {}), ...configured])]
 
+const previous = readJson(cachePath())
+const previousModels =
+  previous?.provider === providerID && previous?.models && typeof previous.models === "object"
+    ? previous.models
+    : {}
+
 for (const model of models) {
   const nativeLevels = native?.[model] ?? null
   const probed = await probeOpenAI({ baseURL, apiKey, model, headers })
@@ -74,7 +81,7 @@ for (const model of models) {
     ? probed.levels.filter((level) => CODEX_EFFORTS.includes(level))
     : nativeLevels ? nativeLevels.filter((level) => CODEX_EFFORTS.includes(level)) : null
 
-  result.models[model] = {
+  const entryResult = {
     levels,
     evidenceVersion: 2,
     source: validated
@@ -86,6 +93,13 @@ for (const model of models) {
     nativeLevels,
     at: Date.now(),
   }
+
+  // 无新证据（unknown）时保留既有 validated 结果——网关可能暂时放行非法值；
+  // native-catalog 是零成本的新证据，可以正常更新。
+  result.models[model] =
+    entryResult.levels == null && previousModels[model]?.source === "validated"
+      ? { ...previousModels[model], kept: true }
+      : entryResult
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 

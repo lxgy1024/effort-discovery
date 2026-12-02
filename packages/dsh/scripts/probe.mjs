@@ -76,41 +76,44 @@ async function probe({ baseURL, apiKey, model, headers = {} }) {
   let last = { levels: null, source: "error", at: Date.now() }
   let sawOk = false
   const candidates = []
-  for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
-    let response
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-          ...headers,
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          stream: false,
-          reasoning_effort: sentinel,
-        }),
-        signal: AbortSignal.timeout(20_000),
-      })
-    } catch {
-      last = { levels: null, source: "error", at: Date.now() }
-      continue
+  // 同一网关可能在不同请求间给出不同列表；两轮内取到窄交集就停。
+  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
+    for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
+      let response
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+            ...headers,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: "ping" }],
+            max_tokens: 1,
+            stream: false,
+            reasoning_effort: sentinel,
+          }),
+          signal: AbortSignal.timeout(20_000),
+        })
+      } catch {
+        last = { levels: null, source: "error", at: Date.now() }
+        continue
+      }
+      const text = await response.text()
+      if (response.ok) {
+        sawOk = true
+        continue
+      }
+      const levels = parseLevels(text)
+      if (levels) {
+        candidates.push(levels)
+        continue
+      }
+      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
+      if ([401, 403, 429].includes(response.status)) return last
     }
-    const text = await response.text()
-    if (response.ok) {
-      sawOk = true
-      continue
-    }
-    const levels = parseLevels(text)
-    if (levels) {
-      candidates.push(levels)
-      continue
-    }
-    last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-    if ([401, 403, 429].includes(response.status)) return last
   }
   const levels = pickLevels(candidates)
   if (levels) return { levels, source: "validated", at: Date.now() }
@@ -125,13 +128,17 @@ function parseArgs(argv) {
     if (item === "--json") args.json = true
     else if (item === "--provider") args.provider = argv[++i]
     else if (item === "--model") args.models.push(argv[++i])
+    else if (item === "--refresh") args.refresh = true
     else if (item === "--help" || item === "-h") args.help = true
     else if (!item.startsWith("-")) args.models.push(item)
   }
   return args
 }
 
-const HELP = `用法: node probe.mjs [--provider <id>] [--model <id> ...] [--json]
+const HELP = `用法: node probe.mjs [--provider <id>] [--model <id> ...] [--refresh] [--json]
+
+网关暂时放行非法值（no-validation）或出错时，不会覆盖已缓存的 validated 证据；
+--refresh 丢弃旧证据重探。
 
 读取 ~/.config/effort-discovery.json 的 provider，把每个模型的实测档位写进
 ${cachePath()}；dsh 插件在启动/配置更新时读取这份缓存来收窄 llm-pi-ai 的 reasoningEfforts。
@@ -165,14 +172,28 @@ if (models.length === 0) {
   process.exit(2)
 }
 
+const previous = readJson(cachePath())
+const previousModels =
+  previous?.provider === providerID && previous?.models && typeof previous.models === "object"
+    ? previous.models
+    : {}
+
 const result = { at: Date.now(), provider: providerID, baseURL: entry.baseURL ?? entry.url, models: {} }
 for (const model of models) {
-  result.models[model] = await probe({
+  const probed = await probe({
     baseURL: entry.baseURL ?? entry.url,
     apiKey: resolveSecret(entry.apiKey),
     model,
     headers: entry.headers ?? {},
   })
+  // no-validation/错误不能抹掉已有的 validated 证据——网关可能暂时放行非法值。
+  // 保留原条目（含原始时间戳，TTL 照常过期）；--refresh 强制丢弃旧证据重探。
+  result.models[model] =
+    probed.source === "validated" || args.refresh
+      ? probed
+      : previousModels[model]?.source === "validated"
+        ? { ...previousModels[model], kept: true }
+        : probed
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 

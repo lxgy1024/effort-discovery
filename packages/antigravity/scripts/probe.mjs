@@ -96,10 +96,17 @@ for (const model of models) {
   })
   const agy = args.agy ? agyAvailable(model) : undefined
 
-  const observations = evidenceFor({ ...probed, agyAvailable: agy ?? null })
+  // 无新证据时保留既有 validated 结果——网关可能暂时放行非法值。
+  const previousInfo = result.models[model]
+  const effectiveProbed =
+    probed.source !== "validated" && previousInfo?.source === "validated" && Array.isArray(previousInfo.levels)
+      ? { ...probed, levels: previousInfo.levels, keptLevels: true }
+      : probed
+
+  const observations = evidenceFor({ ...effectiveProbed, agyAvailable: agy ?? null })
 
   result.models[model] = {
-    ...probed,
+    ...effectiveProbed,
     agyAvailable: agy ?? null,
     observedAt: Date.now(),
     authority: observations.intersection !== null ? "intersection" : observations.gateway !== null ? "gateway" : observations.agy !== null ? "agy" : null,

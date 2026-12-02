@@ -91,7 +91,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.5.6`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.5.7`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 

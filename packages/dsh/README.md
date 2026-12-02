@@ -48,6 +48,7 @@ node packages\dsh\scripts\probe.mjs --provider ts-dpsk
 | 网关回显全档位/过宽列表 | 视为不可靠，不扩菜单，保留原配置 |
 | 探测到只有 `none` | `reasoningEfforts: false`（当作非推理模型，菜单不再出现 Effort） |
 | 没探测结果 / `unknown` / 超过 TTL / 路由不匹配 | 不动原配置 |
+| 网关放行非法值（`no-validation`） | 不覆盖既有 validated 缓存；`--refresh` 可强制重探 |
 | `mode: "off"` | 完全不改配置，只保留 `reasoning_effort_probe` 工具 |
 
 配置项（`cordis.patch.yml` 里那一行的 `config`）：

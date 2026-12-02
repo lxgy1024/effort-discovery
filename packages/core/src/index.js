@@ -114,39 +114,42 @@ export async function probeEffort(input) {
   let sawOk = false
   const candidates = []
 
-  for (const sentinel of sentinels) {
-    let response
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: modelID,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          stream: false,
-          reasoning_effort: sentinel,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-    } catch {
-      last = { levels: null, source: "error", at: Date.now() }
-      continue
+  // 同一网关可能在不同请求间给出不同列表；两轮内取到窄交集就停。
+  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
+    for (const sentinel of sentinels) {
+      let response
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: modelID,
+            messages: [{ role: "user", content: "ping" }],
+            max_tokens: 1,
+            stream: false,
+            reasoning_effort: sentinel,
+          }),
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+      } catch {
+        last = { levels: null, source: "error", at: Date.now() }
+        continue
+      }
+
+      const text = await response.text()
+      // 上游不校验：任意值都接受，说明无法得知真实档位
+      if (response.ok) { sawOk = true; continue }
+
+      const levels = parseLevels(text)
+      if (levels) {
+        candidates.push(levels)
+        continue
+      }
+
+      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
+      // 限流/鉴权错误换 sentinel 也没用，直接返回
+      if (response.status === 401 || response.status === 403 || response.status === 429) return last
     }
-
-    const text = await response.text()
-    // 上游不校验：任意值都接受，说明无法得知真实档位
-    if (response.ok) { sawOk = true; continue }
-
-    const levels = parseLevels(text)
-    if (levels) {
-      candidates.push(levels)
-      continue
-    }
-
-    last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-    // 限流/鉴权错误换 sentinel 也没用，直接返回
-    if (response.status === 401 || response.status === 403 || response.status === 429) return last
   }
 
   const levels = pickLevels(candidates)

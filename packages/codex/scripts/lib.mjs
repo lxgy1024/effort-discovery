@@ -102,38 +102,40 @@ export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeou
   let last = { levels: null, source: "error", at: Date.now() }
   let sawOk = false
   const candidates = []
-  for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
-    let response
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-          ...headers,
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          stream: false,
-          reasoning_effort: sentinel,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-    } catch {
-      last = { levels: null, source: "error", at: Date.now() }
-      continue
+  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
+    for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
+      let response
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+            ...headers,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: "ping" }],
+            max_tokens: 1,
+            stream: false,
+            reasoning_effort: sentinel,
+          }),
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+      } catch {
+        last = { levels: null, source: "error", at: Date.now() }
+        continue
+      }
+      const text = await response.text()
+      if (response.ok) { sawOk = true; continue }
+      const levels = parseLevels(text)
+      if (levels) {
+        candidates.push(levels)
+        continue
+      }
+      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
+      if ([401, 403, 429].includes(response.status)) return last
     }
-    const text = await response.text()
-    if (response.ok) { sawOk = true; continue }
-    const levels = parseLevels(text)
-    if (levels) {
-      candidates.push(levels)
-      continue
-    }
-    last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-    if ([401, 403, 429].includes(response.status)) return last
   }
   const levels = pickLevels(candidates)
   if (levels) return { levels, source: "validated", at: Date.now() }
