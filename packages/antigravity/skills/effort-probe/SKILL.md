@@ -27,4 +27,4 @@ node "${PLUGIN_ROOT}/scripts/probe.mjs" --agy --json
 - `no-validation` 表示网关接受任意值、无法确定真实支持范围——直说，不要猜。
 - 探测会真实发请求（每个模型最多 4 次，`max_tokens: 1`），只在自有网关上跑。
 - 不要把探测结果写进 agy 的 `settings.json`；`customModels` 生成属于单独的高级操作，需要用户明确同意。
-- `customModels` 生成器是未验证的实验格式：1.5.14 曾测试无效，1.5.20 未验证；不要承诺写入后可用，只有明确同意时才能写配置。
+- `customModels` 生成器是未验证的实验格式；`modelProvider: "gemini"` 需要 `GEMINI_API_KEY` 直连模式，与账号登录不兼容；不要承诺写入后可用，只有明确同意时才能写配置。

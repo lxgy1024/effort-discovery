@@ -133,6 +133,17 @@ export function parseLevels(text: string): string[] | null {
   return null
 }
 
+/** 通用网关可能回显全枚举；只有互相印证的窄子集才算模型级证据 */
+export function pickLevels(candidates: string[][]): string[] | null {
+  const specific = candidates.filter((levels) => levels.length > 0 && levels.length < 6)
+  if (specific.length === 0) return null
+  let result = specific[0]
+  for (const levels of specific.slice(1)) {
+    result = result.filter((level) => levels.includes(level))
+  }
+  return result.length > 0 ? result : null
+}
+
 /** 用非法值探一次，读回上游自己声明的合法档位；个别网关只对特定非法值透传上游报错 */
 export async function probeEffort(input: {
   baseURL: string
@@ -148,6 +159,7 @@ export async function probeEffort(input: {
 
   let last: ProbeResult = { levels: null, source: "error", at: Date.now() }
   let sawOk = false
+  const candidates: string[][] = []
 
   for (const sentinel of ["opencode-probe", "ultra", "maximum", "bogus"]) {
     let response: Response
@@ -176,12 +188,18 @@ export async function probeEffort(input: {
     }
 
     const levels = parseLevels(text)
-    if (levels) return { levels, source: "validated", at: Date.now() }
+    if (levels) {
+      candidates.push(levels)
+      continue
+    }
 
     last = { levels: null, source: `http-${response.status}`, at: Date.now() }
     if ([401, 403, 429].includes(response.status)) return last
   }
 
+  const levels = pickLevels(candidates)
+  if (levels) return { levels, source: "validated", at: Date.now() }
+  if (candidates.length > 0) return { levels: null, source: "no-validation", at: Date.now() }
   return sawOk ? { levels: null, source: "no-validation", at: Date.now() } : last
 }
 

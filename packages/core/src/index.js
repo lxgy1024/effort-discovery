@@ -85,6 +85,20 @@ export function parseLevels(text) {
 }
 
 /**
+ * 通用网关有时把所有枚举值都回显出来（serde 的 expected one of），
+ * 只有互相印证的窄子集才能作为模型级证据。
+ */
+export function pickLevels(candidates) {
+  const specific = candidates.filter((levels) => levels.length > 0 && levels.length < 6)
+  if (specific.length === 0) return null
+  let result = specific[0]
+  for (const levels of specific.slice(1)) {
+    result = result.filter((level) => levels.includes(level))
+  }
+  return result.length > 0 ? result : null
+}
+
+/**
  * 用非法值探一次，读回上游自己声明的合法档位。
  * 个别网关只对特定非法值透传上游报错，因此按 sentinels 依次尝试。
  * @returns {Promise<{levels: string[] | null, source: string, at: number}>}
@@ -98,6 +112,7 @@ export async function probeEffort(input) {
 
   let last = { levels: null, source: "error", at: Date.now() }
   let sawOk = false
+  const candidates = []
 
   for (const sentinel of sentinels) {
     let response
@@ -124,13 +139,19 @@ export async function probeEffort(input) {
     if (response.ok) { sawOk = true; continue }
 
     const levels = parseLevels(text)
-    if (levels) return { levels, source: "validated", at: Date.now() }
+    if (levels) {
+      candidates.push(levels)
+      continue
+    }
 
     last = { levels: null, source: `http-${response.status}`, at: Date.now() }
     // 限流/鉴权错误换 sentinel 也没用，直接返回
     if (response.status === 401 || response.status === 403 || response.status === 429) return last
   }
 
+  const levels = pickLevels(candidates)
+  if (levels) return { levels, source: "validated", at: Date.now() }
+  if (candidates.length > 0) return { levels: null, source: "no-validation", at: Date.now() }
   return sawOk ? { levels: null, source: "no-validation", at: Date.now() } : last
 }
 

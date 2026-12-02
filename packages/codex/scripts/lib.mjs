@@ -86,10 +86,22 @@ export function parseLevels(text) {
   return null
 }
 
+/** 通用网关可能回显全枚举；只有互相印证的窄子集才算模型级证据 */
+export function pickLevels(candidates) {
+  const specific = candidates.filter((levels) => levels.length > 0 && levels.length < 6)
+  if (specific.length === 0) return null
+  let result = specific[0]
+  for (const levels of specific.slice(1)) {
+    result = result.filter((level) => levels.includes(level))
+  }
+  return result.length > 0 ? result : null
+}
+
 export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeoutMs = 20_000 }) {
   const url = `${String(baseURL).replace(/\/+$/, "")}/chat/completions`
   let last = { levels: null, source: "error", at: Date.now() }
   let sawOk = false
+  const candidates = []
   for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
     let response
     try {
@@ -116,10 +128,16 @@ export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeou
     const text = await response.text()
     if (response.ok) { sawOk = true; continue }
     const levels = parseLevels(text)
-    if (levels) return { levels, source: "validated", at: Date.now() }
+    if (levels) {
+      candidates.push(levels)
+      continue
+    }
     last = { levels: null, source: `http-${response.status}`, at: Date.now() }
     if ([401, 403, 429].includes(response.status)) return last
   }
+  const levels = pickLevels(candidates)
+  if (levels) return { levels, source: "validated", at: Date.now() }
+  if (candidates.length > 0) return { levels: null, source: "no-validation", at: Date.now() }
   return sawOk ? { levels: null, source: "no-validation", at: Date.now() } : last
 }
 

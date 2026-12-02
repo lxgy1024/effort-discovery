@@ -47,20 +47,20 @@ node packages\antigravity\scripts\probe.mjs --agy --json
 
 provider 来自共享配置 `~/.config/effort-discovery.json`（默认第一个 `api: "openai"` 的 provider，可用 `--provider` 指定），结果缓存到 `~/.cache/effort-discovery/antigravity.json`。`--agy` 启动 agy 自查，可能产生宿主初始化或网络行为；没有两份证据时交集为未知。缓存中的 provider/URL 与当前配置不符时 hook 不提示；超过 6 小时的数据不触发守卫提醒，会话报告仍显示其年龄供参考。
 
-## 在非 Gemini 网关上使用模型：`emit-custom-models`（实验结果：未生效，⚠️）
+## 在非 Gemini 网关上使用模型：`emit-custom-models`（实验性，限制很多）
 
-> **实测结论（agy 1.5.14）**：以下写法在账号登录和 Gemini API key 两种模式下都试过，还额外试了 `--settings` 内联、4 种 URL scheme（`gemini-api://` / `blade:` / `evergreen:` / `beyond-api://`）和多种键名（`customModelsConfig` / `custom_models_config` / `customModels`）——`customModelsConfig` 里的条目**始终没有出现在 `agy models` / `/model` 里**。二进制里确实有 `customModelsConfig` proto 字段，但这个版本没有从我们尝试的任何配置入口读取它。因此**不要依赖下面的生成器**，它目前只能作为"生成的片段长什么样"的参考。
+> **复核结论（agy 1.5.21，2026-12-02）**：`modelProvider` 一设为 `"gemini"`，agy 就要求 `GEMINI_API_KEY`（否则会直接报"remove modelProvider from settings.json to use the default backend"）。也就是说：**用 Google 账号登录的人根本走不到 customModels 路径**，与当前默认登录方式不兼容。1.5.x 变更日志确实修复了 customModels 的 `modelFeatures`/`supportsThinking` 行为，但那只在直接 Gemini API key 模式下；本机没有 `GEMINI_API_KEY`，无法端到端验证 customModels 是否出现在菜单。1.5.14 时我们曾用多种 scheme 和键名实测过，均未出现。因此**不要依赖下面的生成器**，它目前只是参考。
 
-实测中写入的 10 条 `customModels` 已经从 `~/.gemini/antigravity-cli/settings.json` 清理干净（保留了写前的 `.bak`），用户当前模型选择未变。
+实测中写入的 10 条 `customModels` 已从 `~/.gemini/antigravity-cli/settings.json` 清理干净。
 
 **插件真正能做且已验证的部分**：
 
 | 能力 | 状态 |
 |---|---|
-| `SessionStart` 注入缓存中的网关和 agy 分项证据 | hook 清单通过校验；新代码只做了离线测试 |
-| `/effort-probe` 技能：并排展示网关回显与 agy 自报档位 | 组件清单通过；新代码已离线测试 |
-| `PreInvocation` 提醒证据未列出的档位 | 只提醒，非阻断；新代码尚未做会话内验证 |
-| 把网关模型加进 agy 的 `/model` 菜单 | 1.5.14 测试无效；1.5.20 未验证 |
+| `SessionStart` 注入缓存中的网关和 agy 分项证据 | hook 清单通过校验；离线测试通过 |
+| `/effort-probe` 技能：并排展示网关回显与 agy 自报档位 | 组件清单通过（1.5.21）；离线测试通过 |
+| `PreInvocation` 提醒证据未列出的档位 | 只提醒，非阻断 |
+| 把网关模型加进 agy 的 `/model` 菜单 | 账号登录下不可能（modelProvider 硬门槛）；API key 模式未验证 |
 
 换句话说：插件只汇报已有证据，hook 不能改变 `--effort` 枚举和模型列表；自定义模型生成器是否生效尚无可靠结论。
 

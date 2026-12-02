@@ -69,15 +69,15 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 ## 兼容性与能力边界
 
-2026-11-30 复核的本机版本；清单校验、离线测试和宿主内菜单验证分别注明：
+2026-12-02 复核的本机版本；清单校验、离线测试和宿主内菜单验证分别注明：
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
-| OpenCode | 2.4.2；npm latest 2.4.3 | V2 transform API 对照官方文档；旧版 2.4.1 曾实测菜单 | 2.4.3 未在本机运行验证 |
-| DeepSeek Harness | 0.2.3-alpha.3；latest 0.2.2-rc.5 | 配置回调离线测试；宿主 `--dump-config` 确认已安装旧包 | 内部 `internal/config` 接口，新代码尚未做宿主内菜单验证 |
-| Codex CLI | 0.172.0 | 内置 catalog 与离线修补测试 | catalog 启动时读取；Chat Completions 与 Responses 不能直接等同 |
-| Claude Code | 2.1.332 | `claude plugin validate --strict` 通过（图标警告）；旧版曾实测菜单 | 上限不能删除中间档位；跨协议别名只是参考 |
-| Antigravity CLI | 1.5.20 | `agy plugin validate --strict` 通过（无图标提示）；`/effort` 内置命令自报档位；离线证据对照测试 | 菜单无法由 hook 更改；customModels 在 1.5.14 未生效，1.5.20 未验证 |
+| OpenCode | 2.4.3（npm latest 2.4.3） | 运行时插件 active；`ts-dpsk` 模型 variants 实测收窄为 none/low/high/max | — |
+| DeepSeek Harness | 0.2.3-alpha.3（alpha 与 latest 0.2.2-rc.5 并存） | 宿主内 `internal/config` 变换已实测（transform 日志 11-30 确认 4 档生效） | 内部接口，升级需复核 |
+| Codex CLI | 0.172.0 | 内置 catalog schema 核对；离线修补测试 | catalog 启动时读取；Chat Completions 与 Responses 不能直接等同 |
+| Claude Code | 2.1.334 | `claude plugin validate --strict` 通过（仅图标/市场建议） | 上限不能删除中间档位；跨协议别名只是参考 |
+| Antigravity CLI | 1.5.21 | `agy plugin validate --strict` 通过（仅无图标提示）；customModels 的 modelProvider 门槛复核确认 | 账号登录下 customModels 不可用；菜单无法由 hook 更改 |
 
 共同限制：非法值返回 2xx 时标记为 `no-validation`；单档 2xx 也不证明实际生效。宿主内新版本插件和真实网关请求未在本次复核中执行，且不会自动更新已安装插件。
 
@@ -91,7 +91,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：core/opencode/claude-code/codex 已发布 `0.5.2`，dsh 发布 `0.5.4`，Antigravity 发布 `0.5.3`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：core/opencode/codex/antigravity 发布 `0.5.5`（探针窄交集修复），claude-code `0.5.2`，dsh `0.5.4`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 
