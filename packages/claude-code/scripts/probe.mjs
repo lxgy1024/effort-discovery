@@ -8,6 +8,7 @@ import {
   loadConfig,
   normalizeBaseURL,
   probeAnthropic,
+  readJson,
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
@@ -72,6 +73,11 @@ if (models.length === 0) {
 
 const result = { at: Date.now(), provider: providerID, baseURL, models: {} }
 const aliases = loadAliases()
+const previous = readJson(cachePath())
+const previousModels =
+  previous?.provider === providerID && previous?.models && typeof previous.models === "object"
+    ? previous.models
+    : {}
 for (const model of models) {
   const probed = await probeAnthropic({
     baseURL,
@@ -80,7 +86,7 @@ for (const model of models) {
     headers: typeof entry?.headers === "object" && entry.headers ? entry.headers : {},
   })
   const reference = findProbe(model, aliases)
-  result.models[model] = {
+  const fresh = {
     ...probed,
     evidenceVersion: 2,
     alias: aliases[model] ?? null,
@@ -91,6 +97,12 @@ for (const model of models) {
         ? CLAUDE_LEVELS.filter((level) => !probed.levels.includes(level))
         : null,
   }
+  // no-validation/错误不能冲掉已验证证据——网关可能暂时放行非法值或拒绝 beta 头。
+  const prior = previousModels[model]
+  result.models[model] =
+    fresh.levels == null && prior?.evidenceVersion === 2 && Array.isArray(prior.levels) && prior.levels.length > 0
+      ? { ...prior, kept: true }
+      : fresh
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 writeJson(cachePath(), result)

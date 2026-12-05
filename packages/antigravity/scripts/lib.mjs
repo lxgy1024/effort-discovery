@@ -7,7 +7,7 @@ export const AGY_LEVELS = ["low", "medium", "high", "xhigh", "max"]
 
 /** These are separate observations; an intersection does not establish routing equivalence. */
 export function evidenceFor(info) {
-  const credible = info?.source === "validated" || info?.keptLevels === true
+  const credible = info?.source === "validated" || info?.keptLevels === true || info?.restoredLevels === true
   const gateway = credible && Array.isArray(info.levels) && info.levels.length
     ? info.levels.filter((level) => AGY_LEVELS.includes(level))
     : null

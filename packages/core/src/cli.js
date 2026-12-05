@@ -188,7 +188,12 @@ async function main() {
         const probed = await runProbe(provider, modelID)
         // Old cache entries may contain ladder levels inferred by earlier versions.
         result = { ...probed, evidenceVersion: 2, api: provider.api, baseURL: provider.baseURL }
-        if (result.source !== "error") await cache.set(provider.id, modelID, result)
+        // no-validation/错误不能冲掉已验证证据——网关可能暂时放行非法值。
+        if (probed.source !== "validated" && cached?.source === "validated" && Array.isArray(cached.levels)) {
+          result = { ...cached, kept: true }
+        } else if (result.source !== "error") {
+          await cache.set(provider.id, modelID, result)
+        }
       }
 
       const levels = resolveLevels({
