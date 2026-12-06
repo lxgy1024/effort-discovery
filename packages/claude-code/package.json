@@ -1,6 +1,6 @@
 {
   "name": "@tscgoods/claude-code-effort-discovery",
-  "version": "0.5.9",
+  "version": "0.5.10",
   "description": "Claude Code plugin: report gateway effort evidence and optionally set a maximum effort level.",
   "type": "module",
   "license": "MIT",

@@ -74,7 +74,7 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
 | OpenCode | 2.4.5（npm latest 2.4.5） | 运行时插件 active；`ts-dpsk` 模型 variants 实测收窄 | — |
-| DeepSeek Harness | 0.2.3-alpha.3（alpha 与 latest 0.2.2-rc.5 并存） | 宿主内 `internal/config` 变换已实测生效 | 内部接口，升级需复核 |
+| DeepSeek Harness | 0.2.3-alpha.4（alpha 与 latest 0.2.2-rc.5 并存） | 宿主内 `internal/config` 变换已实测生效 | 内部接口，升级需复核 |
 | Codex CLI | 0.174.0 | 内置 catalog schema 核对（含 `supported_reasoning_levels`）；离线修补测试 | catalog 启动时读取；Chat Completions 与 Responses 不能直接等同 |
 | Claude Code | 2.1.337 | `claude plugin validate --strict` 通过 | 上限不能删除中间档位；跨协议别名只是参考 |
 | Antigravity CLI | 1.5.25 | `agy plugin validate --strict` 通过（仅无图标提示）；customModels 的 modelProvider 门槛复核确认 | 账号登录下 customModels 不可用；菜单无法由 hook 更改 |
@@ -91,7 +91,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.5.9`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.5.10`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 
