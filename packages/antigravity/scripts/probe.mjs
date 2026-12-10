@@ -98,8 +98,10 @@ for (const model of models) {
 
   // 无新证据时保留既有 validated 结果——网关可能暂时放行非法值。
   const previousInfo = result.models[model]
+  const credible =
+    previousInfo?.source === "validated" || previousInfo?.keptLevels === true || previousInfo?.restoredLevels === true
   const effectiveProbed =
-    probed.source !== "validated" && previousInfo?.source === "validated" && Array.isArray(previousInfo.levels)
+    probed.source !== "validated" && credible && Array.isArray(previousInfo.levels) && previousInfo.levels.length > 0
       ? { ...probed, levels: previousInfo.levels, keptLevels: true }
       : probed
 

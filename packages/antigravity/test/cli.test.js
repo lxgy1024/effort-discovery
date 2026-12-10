@@ -27,15 +27,24 @@ test("agy probe CLI isolates providers and never treats a 2xx sentinel as proof"
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
     const baseURL = `http://127.0.0.1:${server.address().port}/v1`
     const config = join(dir, "config.json")
-    writeFileSync(config, JSON.stringify({ providers: { test: { api: "openai", baseURL, models: ["model"] } } }))
-    writeFileSync(join(dir, "antigravity.json"), JSON.stringify({ provider: "other", baseURL, models: { stale: { levels: ["high"] } } }))
+    writeFileSync(config, JSON.stringify({ providers: { test: { api: "openai", baseURL, models: ["model", "keep"] } } }))
+    writeFileSync(join(dir, "antigravity.json"), JSON.stringify({
+      provider: "test",
+      baseURL,
+      models: {
+        stale: { levels: ["high"] },
+        keep: { source: "no-validation", levels: ["low", "high"], restoredLevels: true, at: Date.now() },
+      },
+    }))
     const { stdout } = await exec(process.execPath, [script, "--provider", "test", "--json"], {
       env: { ...process.env, EFFORT_DISCOVERY_CONFIG: config, EFFORT_DISCOVERY_HOME: dir, GEMINI_CLI_HOME: dir },
     })
     const result = JSON.parse(stdout)
-    assert.deepEqual(Object.keys(result.models), ["model"])
+    assert.deepEqual(Object.keys(result.models), ["stale", "keep", "model"])
     assert.equal(result.models.model.source, "no-validation")
     assert.equal(result.models.model.effective, null)
+    assert.deepEqual(result.models.keep.levels, ["low", "high"])
+    assert.equal(result.models.keep.keptLevels, true)
     assert.equal(JSON.parse(readFileSync(join(dir, "antigravity.json"), "utf8")).provider, "test")
   } finally {
     await new Promise((resolve) => server.close(resolve))

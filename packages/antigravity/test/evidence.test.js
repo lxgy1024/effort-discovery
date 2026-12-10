@@ -12,6 +12,12 @@ test("agy computes an intersection only when both observations are known", () =>
   assert.equal(evidenceFor({ source: "no-validation", levels: ["high"] }).gateway, null)
 })
 
+test("agy keeps restored evidence when the gateway later accepts any value", () => {
+  const info = { source: "no-validation", levels: ["none", "low", "high", "max"], restoredLevels: true }
+  const { gateway } = evidenceFor(info)
+  assert.deepEqual(gateway, ["low", "high", "max"])
+})
+
 test("agy model matching is exact; empty or ambiguous names never match", () => {
   const entries = [["model", {}], ["model-extra", {}]]
   assert.equal(matchingModel(entries, ""), undefined)
