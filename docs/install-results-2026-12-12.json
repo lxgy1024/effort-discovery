@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-12T06:03:48.614Z",
+  "hosts": [
+    {
+      "host": "OpenCode",
+      "version": "0.7.2",
+      "active": true
+    },
+    {
+      "host": "Claude Code",
+      "version": "0.7.2",
+      "active": true
+    },
+    {
+      "host": "Codex",
+      "version": "0.7.2",
+      "active": true
+    },
+    {
+      "host": "agy",
+      "version": "0.7.2",
+      "active": true
+    },
+    {
+      "host": "dsh Web / desktop launcher",
+      "version": "0.7.2",
+      "active": true
+    }
+  ],
+  "globals": [
+    {
+      "name": "@tscgoods/antigravity-effort-discovery",
+      "version": "0.7.2"
+    },
+    {
+      "name": "@tscgoods/claude-code-effort-discovery",
+      "version": "0.7.2"
+    },
+    {
+      "name": "@tscgoods/codex-effort-discovery",
+      "version": "0.7.2"
+    }
+  ],
+  "desktop": {
+    "standaloneInstalled": false,
+    "detail": "Only an orphan cordis.patch.yml is present; discovered launcher opens Web host."
+  }
+}

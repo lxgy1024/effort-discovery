@@ -74,3 +74,13 @@ dsh's running model metadata for Terra contains `off/low/medium/high/xhigh/max` 
 Codex `debug models` exposes the configured five rows. Fresh native metadata applies to DeepSeek/SWE; Terra's latest probe timed out and OmniAI returns 502 for invalid effort, so their existing catalog is left as unverified metadata. The guard confirms the actual active token and URL match the cache and currently finds no applicable changes.
 
 Claude's installed SessionStart script emits `no-validation` for the active DeepSeek alias, with no artificial cap. agy's installed hook reports the queried 20-model metadata. Claude and Codex already-open sessions need a new session to load replaced plugin files; OpenCode's package change was observed through live reload.
+
+The discovered dsh desktop directory contains only an orphan `cordis.patch.yml`: no package manifest, plugin installation or Electron executable was found. The desktop launcher opens the installed Web host, whose running metadata was verified. Historical Claude plugin cache directories are retained as inactive versions managed by Claude.
+
+## Final installation and release
+
+All six npm 0.7.2 tarballs were downloaded successfully. [Release CI](https://github.com/lxgy1024/effort-discovery/actions/runs/48939027795) passed all six OS/Node combinations, including 33 regression tests, type checking and package checks. [GitHub Release v0.7.2](https://github.com/lxgy1024/effort-discovery/releases/tag/v0.7.2) is published.
+
+[Installation results](install-results-2026-12-12.json) confirm 0.7.2 is enabled in OpenCode, Claude Code, Codex and agy, and installed in dsh Web. The three old global npm copies were also replaced with 0.7.2. A final startup using dsh's npm-installed package returned Terra's `off/low/medium/high/xhigh/max` metadata. The temporary observer exited after validation; no audit server was left running.
+
+Shared configuration and caches were refreshed for current host routes. Original configuration backups were retained locally. No unsupported Claude cap or cross-route Codex catalog override was applied. The concluding README corrections on main remove two stale descriptions of the retired Anthropic ladder; the published 0.7.2 scripts already use two invalid-value probes.

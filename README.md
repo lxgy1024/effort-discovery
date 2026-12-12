@@ -13,9 +13,9 @@ packages/antigravity   @tscgoods/antigravity-effort-discovery    Antigravity CLI
 
 ## 为什么
 
-OpenCode 的档位来自 models.dev，自定义网关没有元数据就退回默认的 `low/medium/high`（缺 `max`，多了没用的 `medium`）。Claude Code / Codex / agy 则各有自己的枚举，但网关认不认是另一回事。
+OpenCode 的档位来自宿主目录和配置，自定义网关的默认 `low/medium/high` 可能不完整，也可能包含该路由不接受的值。Claude Code / Codex / agy 各有自己的菜单元数据，仍需核对实际网关。
 
-大多数网关会校验 `reasoning_effort`，并把合法值写进错误信息：
+部分网关校验 `reasoning_effort` 时会在错误中列出档位。通用反序列化枚举则不能当作模型证据：
 
 ```
 level "x" not supported, valid levels: none, low, high, max

@@ -1,13 +1,13 @@
 {
-  "at": "2026-12-12T05:58:15.072Z",
+  "at": "2026-12-12T06:04:40.181Z",
   "opencode": {
     "plugin": [
       {
         "id": "effort-discovery",
         "source": {
           "type": "package",
-          "target": "@tscgoods/opencode-effort-discovery@0.7.1",
-          "version": "0.7.1"
+          "target": "@tscgoods/opencode-effort-discovery@0.7.2",
+          "version": "0.7.2"
         },
         "features": {
           "server": true
@@ -644,7 +644,7 @@
   },
   "dsh": {
     "runtime": {
-      "at": 1797054997727,
+      "at": 1797055430797,
       "rows": [
         {
           "provider": "ts-dpsk",

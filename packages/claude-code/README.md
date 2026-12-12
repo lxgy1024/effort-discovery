@@ -133,6 +133,6 @@ node packages\claude-code\scripts\apply.mjs --write    # 写入 + 备份
 
 ## 注意
 
-- 探测是**真实请求**（`max_tokens: 16`），最多 1 次非法值 + 5 次逐档请求；兼容 beta 头时可能额外重试。只在获授权的网关上使用，可能产生费用。
-- 非法值返回 2xx 为 `no-validation`；逐档成功为 `individual-2xx`，不保证实际生效。旧版或超过 6 小时的 Claude 缓存不会用于报告当前档位或写入上限；需重新探测。会话提示还核对当前 Claude 路由。
+- 探测是**真实请求**（`max_tokens: 16`），每个模型发送两个不同非法值。只在获授权的网关上使用，可能产生费用。
+- 非法值返回 2xx 为 `no-validation`；明确一致的错误列表为 `validated`，不保证实际推理效果。旧版或超过 6 小时的缓存不会用于报告当前档位或写入上限；需重新探测。会话提示还核对当前 Claude 地址和凭据。
 - 插件不会自动改 `settings.json`：写入只发生在你显式执行 `--write` 或调用 apply 技能时。
