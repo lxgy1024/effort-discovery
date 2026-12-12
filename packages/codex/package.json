@@ -1,6 +1,6 @@
 {
   "name": "@tscgoods/codex-effort-discovery",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Codex CLI plugin: inspect gateway effort evidence and update a model catalog after verifying the route.",
   "type": "module",
   "license": "MIT",

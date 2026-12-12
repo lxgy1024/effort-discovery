@@ -1,6 +1,6 @@
 # 2026-12-12 compatibility verification
 
-Target plugin release: 0.7.0. Tests distinguish gateway declarations, request acceptance, host metadata, actual plugin loading and historical caches. None of these measures reasoning quality.
+Target plugin release: 0.7.1. Tests distinguish gateway declarations, request acceptance, host metadata, actual plugin loading and historical caches. None of these measures reasoning quality. The 0.7.0 tag was blocked before publishing by a Node 22/24 test-runner invocation incompatibility; 0.7.1 corrects the invocation.
 
 ## Host contracts
 
