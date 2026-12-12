@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   agyAvailable,
+  agyModels,
   agySettingsPath,
   cachePath,
   loadConfig,
@@ -10,6 +11,7 @@ import {
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
+import { mergeEvidence, routeKey } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -19,6 +21,7 @@ function parse(argv) {
     else if (item === "--provider") args.provider = argv[++i]
     else if (item === "--model") args.models.push(argv[++i])
     else if (item === "--agy") args.agy = true
+    else if (item === "--host-only") args.hostOnly = true
     else if (item === "--help" || item === "-h") args.help = true
     else if (!item.startsWith("-")) args.models.push(item)
   }
@@ -40,6 +43,14 @@ if (args.help) {
 }
 
 const config = loadConfig()
+if (args.hostOnly) {
+  const models = args.models.length ? args.models : agyModels()
+  const result = { at: Date.now(), provider: "agy-native", models: {} }
+  for (const model of models) result.models[model] = { levels: null, source: "host-only", at: Date.now(), agyAvailable: agyAvailable(model) ?? null, agyAt: Date.now() }
+  writeJson(cachePath(), result)
+  console.log(JSON.stringify(result, null, 2))
+  process.exit(0)
+}
 const providers = Object.entries(config.providers ?? {})
 const providerID =
   args.provider ??
@@ -76,15 +87,13 @@ if (models.length === 0) {
 }
 
 const previousCache = readJson(cachePath())
+const route = routeKey({ ...entry, baseURL: entry.baseURL ?? entry.url, apiKey: resolveSecret(entry.apiKey) })
 const result = {
   at: Date.now(),
   provider: providerID,
   baseURL: entry.baseURL ?? entry.url,
-  models:
-    previousCache?.provider === providerID && previousCache?.baseURL === (entry.baseURL ?? entry.url) &&
-    previousCache?.models && typeof previousCache.models === "object"
-      ? { ...previousCache.models }
-      : {},
+  route,
+  models: {},
 }
 
 for (const model of models) {
@@ -97,20 +106,15 @@ for (const model of models) {
   const agy = args.agy ? agyAvailable(model) : undefined
 
   // 无新证据时保留既有 validated 结果——网关可能暂时放行非法值。
-  const previousInfo = result.models[model]
-  const credible =
-    previousInfo?.source === "validated" || previousInfo?.keptLevels === true || previousInfo?.restoredLevels === true
-  const effectiveProbed =
-    probed.source !== "validated" && credible && Array.isArray(previousInfo.levels) && previousInfo.levels.length > 0
-      ? { ...probed, levels: previousInfo.levels, keptLevels: true }
-      : probed
+  const previousInfo = previousCache?.models?.[model]
+  const effectiveProbed = mergeEvidence(probed, previousInfo, previousCache?.route === route)
 
-  const observations = evidenceFor({ ...effectiveProbed, agyAvailable: agy ?? null })
+  const observations = evidenceFor({ ...effectiveProbed, agyAvailable: agy ?? null, agyAt: Date.now() })
 
   result.models[model] = {
     ...effectiveProbed,
     agyAvailable: agy ?? null,
-    observedAt: Date.now(),
+    agyAt: agy ? Date.now() : null,
     authority: observations.intersection !== null ? "intersection" : observations.gateway !== null ? "gateway" : observations.agy !== null ? "agy" : null,
     // This comparison is meaningful only if the user confirms the two observations use the same route.
     effective: observations.intersection,

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { capFromLevels, cachePath, claudeSettingsPath, probeMatchesGateway, readJson, writeJson } from "./lib.mjs"
+import { freshEvidence } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -51,8 +52,7 @@ const caps = {}
 for (const model of selected) {
   const info = cache.models[model]
   // Older caches can contain inferred, untested levels.
-  if (!info || info.evidenceVersion !== 2 || !Number.isFinite(info.at) ||
-      info.at > Date.now() || Date.now() - info.at >= 6 * 60 * 60 * 1000) continue
+  if (!freshEvidence(info)) continue
   const cap = capFromLevels(info.levels)
   if (cap) caps[model] = cap
 }

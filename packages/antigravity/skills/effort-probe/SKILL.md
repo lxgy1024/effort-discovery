@@ -5,11 +5,11 @@ description: 探测网关真正接受的 reasoning effort 档位（会发极小�
 
 # Effort Probe
 
-agy 的 `--effort` 只有 `low | medium | high | xhigh | max`，但具体某个模型接受哪些档位由 agy 的模型元数据决定——而网关（尤其自建/中转）不一定都认。
+agy 的 `--effort` 包含 `none | low | medium | high | xhigh | max`，具体子集由宿主模型元数据决定。
 
 ## 步骤
 
-1. 运行探测（默认取 `~/.config/effort-discovery.json` 里第一个 openai provider）：
+1. 账号登录时先枚举宿主全部模型：`node "${PLUGIN_ROOT}/scripts/probe.mjs" --host-only --json`。需要网关对照时再运行：
 
 ```bash
 node "${PLUGIN_ROOT}/scripts/probe.mjs" --agy --json
@@ -25,6 +25,6 @@ node "${PLUGIN_ROOT}/scripts/probe.mjs" --agy --json
 ## 规则
 
 - `no-validation` 表示网关接受任意值、无法确定真实支持范围——直说，不要猜。
-- 探测会真实发请求（每个模型最多 4 次，`max_tokens: 1`），只在自有网关上跑。
+- 网关探测会真实发请求（每个模型两个非法值），可能产生少量费用。
 - 不要把探测结果写进 agy 的 `settings.json`；`customModels` 生成属于单独的高级操作，需要用户明确同意。
-- `customModels` 生成器是未验证的实验格式；`modelProvider: "gemini"` 需要 `GEMINI_API_KEY` 直连模式，与账号登录不兼容；不要承诺写入后可用，只有明确同意时才能写配置。
+- `customModels` 生成器尚未验证有效；不要承诺写入后可用，只有用户授权时才写配置。

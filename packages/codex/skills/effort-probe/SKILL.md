@@ -9,7 +9,7 @@ Codex 的档位列表来自 **model catalog**（`model_catalog_json`），插件
 
 ## 步骤
 
-1. 获取网关原生 catalog，并用 Chat Completions 发极小请求；Codex 的 Responses 路由可能不同：
+1. 获取当前网关原生 catalog，并用 Responses 的 `reasoning.effort` 发两个不同非法值请求：
 
 ```bash
 node "${PLUGIN_ROOT}/scripts/probe.mjs" --json

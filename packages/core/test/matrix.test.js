@@ -22,7 +22,9 @@ const scripts = {
 const expectedOpenAI = {
   "deepseek-v4.1-flash": ["none", "low", "high", "max"],
   "gpt-6.1-terra": ["low", "medium", "high", "xhigh", "max"],
-  mixed: ["none", "low", "high", "max"],
+  mixed: null,
+  "six-levels": ["none", "auto", "low", "medium", "high", "max"],
+  "custom-levels": ["low", "ultra", "persistent", "custom"],
   "swe-2": ["low", "high"], // native catalog fallback
 }
 const expectedClaude = {
@@ -41,18 +43,21 @@ function mockGateway() {
     if (req.url === "/v1/models") {
       return json(200, { data: [{ id: "swe-2", supported_reasoning_levels: [{ effort: "low" }, { effort: "high" }] }] })
     }
-    if (req.url === "/v1/chat/completions") {
+    if (["/v1/chat/completions", "/v1/responses"].includes(req.url)) {
       let body = ""
       req.on("data", (chunk) => { body += chunk })
       req.on("end", () => {
-        const { model, reasoning_effort: sentinel } = JSON.parse(body)
+        const parsed = JSON.parse(body)
+        const model = parsed.model
+        const sentinel = parsed.reasoning_effort ?? parsed.reasoning?.effort
         if (model === "swe-2") return json(200, { choices: [] })
         if (model === "gpt-6.1-terra") {
-          return json(400, { error: { message: "unknown variant `x`, expected one of `low`, `medium`, `high`, `xhigh`, `max`" } })
+          return json(400, { error: { message: "effort not supported, valid levels: low, medium, high, xhigh, max" } })
         }
-        if (model === "mixed" && (sentinel === "effort-discovery-probe" || sentinel === "maximum")) {
+        if (model === "mixed" && sentinel === "effort-discovery-invalid-a") {
           return json(400, { error: { message: "valid levels: none, minimal, low, medium, high, xhigh, max" } })
         }
+        if (["six-levels", "custom-levels"].includes(model)) return json(400, { error: { message: `effort not supported, valid levels: ${expectedOpenAI[model].join(", ")}` } })
         return json(400, { error: { message: `level "${sentinel}" not supported, valid levels: none, low, high, max` } })
       })
       return
@@ -62,7 +67,7 @@ function mockGateway() {
       req.on("data", (chunk) => { body += chunk })
       req.on("end", () => {
         const { model, output_config: out } = JSON.parse(body)
-        if (out?.effort === "effort-discovery-probe") {
+        if (out?.effort?.startsWith("effort-discovery-invalid-")) {
           const levels = expectedClaude[model]
           if (!levels) return json(200, {})
           return json(400, { error: { message: `effort invalid, valid levels: ${levels.join(", ")}` } })
@@ -96,8 +101,8 @@ test("all packages are portable: no local user paths or embedded keys in source"
   assert.deepEqual(bad, [])
 })
 
-test("every feasible model reports correct levels through all probe CLIs and host transforms", { timeout: 180_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "effort-matrix-"))
+test("isolated protocol fixtures exercise all probe CLIs and host adapters", { timeout: 180_000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "effort 中文 matrix "))
   const server = mockGateway()
   try {
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
@@ -128,7 +133,7 @@ test("every feasible model reports correct levels through all probe CLIs and hos
 
     for (const [model, levels] of Object.entries(expectedOpenAI)) {
       assert.deepEqual(dsh.models[model].levels, expectedNoNative[model], `dsh ${model}`)
-      assert.deepEqual(codex.models[model].levels, levels.filter((x) => x !== "none"), `codex ${model}`)
+      assert.deepEqual(codex.models[model].levels, levels, `codex ${model}`)
       assert.deepEqual(core[model].levels, expectedNoNative[model], `core ${model}`)
       assert.deepEqual(agy.models[model].levels, expectedNoNative[model], `agy ${model}`)
     }
@@ -143,13 +148,12 @@ test("every feasible model reports correct levels through all probe CLIs and hos
     const { capFromLevels } = await import("../../claude-code/scripts/lib.mjs")
 
     const raw = { providers: { openai: { baseURL, api: "openai-completions", models: Object.keys(expectedOpenAI).map((id) => ({ id, reasoningEfforts: {} })) } } }
-    const dshCache = { at: Date.now(), provider: "openai", baseURL, models: dsh.models }
+    const dshCache = dsh
     const transformed = transformProviders(raw, dshCache, 6 * 60 * 60 * 1000)
     for (const model of transformed.providers.openai.models) {
-      if (expectedOpenAI[model.id].includes("none")) assert.equal(model.reasoningEfforts.off, null, `dsh off ${model.id}`)
-      else assert.ok(!("off" in model.reasoningEfforts), `dsh unexpected off ${model.id}`)
+      assert.ok(!("off" in model.reasoningEfforts), `dsh must not equate none with omitted effort: ${model.id}`)
       for (const level of Object.keys(model.reasoningEfforts)) {
-        if (level !== "off") assert.ok(expectedOpenAI[model.id].includes(level), `dsh extra ${model.id}/${level}`)
+        if (level !== "off") assert.ok(expectedOpenAI[model.id]?.includes(level), `dsh extra ${model.id}/${level}`)
       }
     }
 
@@ -157,22 +161,25 @@ test("every feasible model reports correct levels through all probe CLIs and hos
     patchCatalog(catalog, codex.models)
     for (const model of catalog.models) {
       const levels = model.supported_reasoning_levels.map((x) => x.effort)
-      assert.deepEqual(levels, expectedOpenAI[model.slug].filter((x) => x !== "none"), `codex catalog ${model.slug}`)
+      assert.deepEqual(levels, expectedOpenAI[model.slug] ?? [], `codex catalog ${model.slug}`)
     }
 
     const agyLevels = ["low", "medium", "high", "xhigh", "max"]
     for (const [model, levels] of Object.entries(expectedNoNative)) {
       const { gateway, intersection } = evidenceFor(agy.models[model])
-      assert.deepEqual(gateway, levels?.filter((x) => agyLevels.includes(x)) ?? null, `agy evidence ${model}`)
+      assert.deepEqual(gateway, levels, `agy evidence ${model}`)
       assert.equal(intersection, null, `agy must not claim an intersection without agy data: ${model}`)
     }
     for (const [model, levels] of Object.entries(expectedClaude)) {
       assert.equal(capFromLevels(levels), levels.at(-1), `claude cap ${model}`)
     }
 
-    // OpenCode's own probe uses the same consensus rule.
-    const opencode = await probeEffort({ baseURL, modelID: "mixed" })
-    assert.deepEqual(opencode.levels, expectedOpenAI.mixed)
+    if (Number(process.versions.node.split(".")[0]) >= 22) {
+      const { probeEffort: opencodeProbe } = await import("../../opencode/src/index.ts")
+      for (const [modelID, levels] of Object.entries(expectedNoNative)) {
+        assert.deepEqual((await opencodeProbe({ baseURL, modelID })).levels, levels, `actual OpenCode probe ${modelID}`)
+      }
+    }
   } finally {
     await new Promise((resolve) => server.close(resolve))
     rmSync(dir, { recursive: true, force: true })

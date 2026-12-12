@@ -22,7 +22,7 @@ level "x" not supported, valid levels: none, low, high, max
 unknown variant `x`, expected one of `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`
 ```
 
-OpenAI 兼容探针会发送带非法值的 `max_tokens: 1` 请求；Anthropic 探针在必要时逐档发送真实请求。无可信证据时不自动改菜单。错误回显只是该协议和路由的声明，不能证明推理效果，也不能自动套用到其他网关。
+探针针对 Chat Completions、Responses 或 Anthropic Messages 发送两个不同非法值。只接受明确且一致的路由声明；通用 JSON 枚举、冲突列表、非法值返回 2xx 均保持未知。完整保留六档以上和自定义值，宿主适配器只映射其能表达的档位。声明不能证明推理效果，也不能自动套用到其他路由。
 
 ## 共享配置
 
@@ -59,9 +59,9 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 | 宿主 | 安装 | 效果 |
 | --- | --- | --- |
-| OpenCode | `"plugins": [{ "package": "@tscgoods/opencode-effort-discovery" }]` | 有证据时更新模型 variant；也支持手动覆盖及目录回退 |
+| OpenCode | `"plugins": [{ "package": "@tscgoods/opencode-effort-discovery" }]` | 当前路由有证据时更新 variant，也支持用户覆盖 |
 | Claude Code | `claude --plugin-dir <pkg>` 或 marketplace | `/effort-discovery:probe-effort`、`apply-effort`，会话注入档位 |
-| Codex | `codex plugin marketplace add …` + `codex plugin add` | 生成 `model_catalog_json`；需自行核对探针与 Codex 路由一致 |
+| Codex | `codex plugin marketplace add …` + `codex plugin add` | 用 Responses 声明或原生 catalog 修补档位，核对当前路由 |
 | DeepSeek Harness | `dsh plugin --profile web add @tscgoods/dsh-effort-discovery` | 收窄 `llm-pi-ai` 的 `reasoningEfforts` |
 | Antigravity | `agy plugin install ./packages/antigravity` | 注入档位 + `/effort-probe` 技能 + 不支持档位提醒 |
 
@@ -69,17 +69,17 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 ## 兼容性与能力边界
 
-2026-12-05 复核的本机版本；清单校验、离线测试和宿主内菜单验证分别注明：
+2026-12-12 复核版本。详细路由和模型结果见 [验证报告](docs/verification-2026-12-12.md)。
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
 | OpenCode | 2.5.1（npm latest 2.5.1） | V2 transform/存储接口复核；多模型 mock 测试通过 | — |
-| DeepSeek Harness | 0.2.3-alpha.4（alpha 与 latest 0.2.2-rc.5 并存） | 宿主内 `internal/config` 变换已实测；多模型 mock 测试 | 内部接口，升级需复核 |
-| Codex CLI | 0.175.0 | 内置 catalog schema 核对；多模型 mock 测试 | catalog 启动时读取；Chat Completions 与 Responses 不能直接等同 |
-| Claude Code | 2.1.337 | `claude plugin validate --strict` 通过；多模型 mock 测试 | 上限不能删除中间档位；跨协议别名只是参考 |
-| Antigravity CLI | 1.5.28 | `agy plugin validate --strict` 通过；多模型 mock 测试 | 账号登录下 customModels 不可用；菜单无法由 hook 更改 |
+| DeepSeek Harness | 0.3.0-alpha.1 | Cordis 4.2.0-alpha.4 waterfall 和 llm-pi-ai schema 实测 | 内部接口；部分 wire 值无对应菜单；desktop 由 Electron 管理 |
+| Codex CLI | 0.177.3 | 支持 none/ultra/persistent/自定义档位；Responses 探测 | catalog 启动时读取；元数据不证明实际推理效果 |
+| Claude Code | 2.1.346 | 严格清单校验；支持新 hook 的字符串 model 字段 | 上限不能删除中间档位；跨协议别名只是参考 |
+| Antigravity CLI | 1.5.29 | 严格清单校验；枚举账号模型逐项查询 /effort | hook 无法改菜单；customModels 仍属实验功能 |
 
-共同限制：非法值返回 2xx 时标记为 `no-validation`；单档 2xx 也不证明实际生效。宿主内新版本插件和真实网关请求未在本次复核中执行，且不会自动更新已安装插件。
+共同限制：非法值返回 2xx 标记 `no-validation`；单档 2xx 也不证明实际生效。`validated` 仅指当前协议/路由给出一致声明，`schema-enum` 只是通用协议枚举。缓存 v3 绑定地址、协议、密钥和 headers 的摘要；旧版、过期和历史记录不自动改菜单。没有证据时保留宿主默认项，不能将默认项称为验证通过。
 
 ## 开发
 
@@ -91,7 +91,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.6.1`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.7.0`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
 
 ## 友链
 

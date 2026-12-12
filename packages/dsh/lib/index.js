@@ -2,6 +2,7 @@ import { readFileSync, existsSync, appendFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import z from "@deepseek-ai/schemastery"
+import { freshEvidence, protocol, routeKey } from "../scripts/shared.mjs"
 
 export const name = "effort-discovery"
 
@@ -49,13 +50,11 @@ function readCache() {
 /**
  * 把探测结果映射成 dsh 的 reasoningEfforts：
  * - 保留原有的 `off`（值是 null 表示“不发送 reasoning_effort”）
- * - 只保留网关实测接受的档位；一条都没有时返回 false（菜单里不再出现 effort）
+ * - 只映射宿主可表示的声明档位；一条都没有时保留宿主配置
  * - 原有键名视为“线上拼写”，沿用它的值
  */
 export function narrowEfforts(model, levels) {
   if (!Array.isArray(levels) || levels.length === 0) return undefined
-  // 通用网关常把所有档位都列为“合法”；过宽的列表不足以作为菜单依据。
-  if (levels.length >= 6) return undefined
   const current = model?.reasoningEfforts
   // current === false 往往只是 YAML 里没配/手写了“不推理”，不是上游证据。
   // 既然探测到了档位，就以探测结果为准重新生成 map。
@@ -65,7 +64,6 @@ export function narrowEfforts(model, levels) {
 
   // 保留作者声明的 off（null = 不发送 reasoning_effort）
   if ("off" in declared) next.off = declared.off
-  if (accepted.has("none") && !("off" in next)) next.off = null
 
   for (const level of LEVELS) {
     if (!accepted.has(level)) continue
@@ -73,12 +71,15 @@ export function narrowEfforts(model, levels) {
     next[level] = Object.hasOwn(declared, level) ? declared[level] : level
   }
 
-  return Object.keys(next).filter((level) => level !== "off").length > 0 ? next : false
+  return Object.keys(next).filter((level) => level !== "off").length > 0 ? next : undefined
 }
 
-export function transformProviders(raw, cache, ttlMs = DEFAULT_TTL_MS, now = Date.now()) {
+export function transformProviders(raw, cache, ttlMs = DEFAULT_TTL_MS, now = Date.now(), credentials = {}) {
   if (!raw || typeof raw !== "object" || !raw.providers || typeof raw.providers !== "object") {
     return raw
+  }
+  if (cache?.providers) {
+    return Object.values(cache.providers).reduce((value, item) => transformProviders(value, item, ttlMs, now, credentials), raw)
   }
   if (typeof cache?.provider !== "string" || !cache.provider) return raw
   const providers = { ...raw.providers }
@@ -89,13 +90,14 @@ export function transformProviders(raw, cache, ttlMs = DEFAULT_TTL_MS, now = Dat
     if (route !== cache.provider) continue
     if (!profile || typeof profile !== "object" || !Array.isArray(profile.models)) continue
     if (!cache.baseURL || !profile.baseURL || normalizeURL(cache.baseURL) !== normalizeURL(profile.baseURL)) continue
-    if (profile.api !== "openai-completions") continue
+    if (!["openai-completions", "openai-responses"].includes(profile.api) || protocol(profile.api) !== cache.api) continue
+    const apiKey = profile.apiKeyEnv ? Object.hasOwn(credentials, profile.apiKeyEnv) ? credentials[profile.apiKeyEnv] : process.env[profile.apiKeyEnv] : profile.apiKey
+    if (profile.apiKeyEnv && !apiKey) continue
+    if (cache.route !== routeKey({ ...profile, apiKey, api: protocol(profile.api) })) continue
     const models = profile.models.map((model) => {
       if (!model || typeof model.id !== "string") return model
       const info = cache?.models?.[model.id]
-      const at = info?.at ?? cache.at
-      if (info?.source !== "validated" || !Array.isArray(info.levels) ||
-          !Number.isFinite(at) || at > now || now - at >= ttlMs) return model
+      if (!freshEvidence(info, now, ttlMs)) return model
       const reasoningEfforts = narrowEfforts(model, info.levels)
       if (reasoningEfforts === undefined) return model
       changed = true
@@ -131,12 +133,12 @@ export default {
           },
           execute: async () => {
             const cache = readCache()
-            if (!cache?.models) {
+            if (!cache?.models && !cache?.providers) {
               return { content: `no probe cache at ${cachePath()} — run: node scripts/probe.mjs` }
             }
-            const lines = Object.entries(cache.models).map(
-              ([model, info]) => `${model}: ${(info.levels ?? []).join(", ") || "unknown"} (${info.source})`,
-            )
+            const lines = Object.values(cache.providers ?? { current: cache }).flatMap(item => Object.entries(item.models ?? {}).map(
+              ([model, info]) => `${item.provider}/${model}: ${freshEvidence(info) ? info.levels.join(", ") : "unknown"} (${info.source})`,
+            ))
             return { content: `probe cache (${new Date(cache.at).toISOString()}):\n${lines.join("\n")}` }
           },
         }),
@@ -145,19 +147,53 @@ export default {
 
     // 2) 配置变换：只改 llm-pi-ai 这一行的 providers
     if (mode !== "transform") return
+    const credentials = {}
+    const pending = new Map()
+    const targets = new Map()
+    let credentialService
+    let disposed = false
+    ctx.effect?.(() => () => { disposed = true })
+    const resolve = (fiber, raw) => {
+      for (const profile of Object.values(raw?.providers ?? {})) {
+        const ref = profile?.apiKeyEnv
+        if (!ref || Object.hasOwn(credentials, ref) || pending.has(ref) || !credentialService) continue
+        const request = Symbol(ref)
+        pending.set(ref, request)
+        Promise.resolve().then(() => credentialService.resolve(ref)).then(async hit => {
+          if (disposed || pending.get(ref) !== request) return
+          credentials[ref] = hit?.value
+          for (const [target, config] of targets) await target.update?.(config, true)
+        }).catch(() => {}).finally(() => { if (pending.get(ref) === request) pending.delete(ref) })
+      }
+    }
+    ctx.inject?.(["credentials"], scope => {
+      credentialService = scope.credentials
+      for (const [fiber, raw] of targets) resolve(fiber, raw)
+      scope.on?.("credentials/reference-updated", ref => {
+        delete credentials[ref]
+        pending.delete(ref)
+        for (const [fiber, raw] of targets) {
+          // Remove the old transformation before reading a rotated credential.
+          void Promise.resolve(fiber.update?.(raw, true)).catch(() => {})
+          resolve(fiber, raw)
+        }
+      })
+    })
     ctx.on?.(
       "internal/config",
       (fiber, next) => {
         const raw = next()
         const entryName = String(fiber?.entry?.options?.name ?? "")
         if (!entryName.includes(TARGET_ADAPTER)) return raw
+        targets.set(fiber, raw)
+        resolve(fiber, raw)
         const cache = readCache()
         if (!cache) {
           if (config?.diag) diag(`no cache at ${cachePath()}`)
           return raw
         }
         try {
-          const next = transformProviders(raw, cache, config?.ttlMs ?? DEFAULT_TTL_MS)
+          const next = transformProviders(raw, cache, config?.ttlMs ?? DEFAULT_TTL_MS, Date.now(), credentials)
           if (config?.diag) {
             const before = []
             for (const profile of Object.values(raw?.providers ?? {})) {

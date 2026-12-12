@@ -11,6 +11,7 @@ import {
   readJson,
   unsupportedClaudeLevels,
 } from "./lib.mjs"
+import { freshEvidence } from "./shared.mjs"
 
 // SessionStart / PostModelSwitch hook：只读缓存，不联网、不改配置
 let input = {}
@@ -20,7 +21,7 @@ try {
 } catch {}
 
 const aliases = loadAliases()
-const modelName = input?.model?.id ?? input?.to_model ?? input?.model_id ?? input?.requested_model ?? ""
+const modelName = (typeof input?.model === "string" ? input.model : input?.model?.id) ?? input?.to_model ?? input?.model_id ?? input?.requested_model ?? ""
 const probe = modelName ? findProbe(modelName, aliases) : undefined
 
 const lines = []
@@ -30,17 +31,17 @@ const activeBaseURL = process.env.ANTHROPIC_BASE_URL ?? activeSettings.env?.ANTH
 const activeMatches = (probe) => normalizeBaseURL(probe?.baseURL) === normalizeBaseURL(activeBaseURL)
 const fresh = (probe) => Number.isFinite(probe?.at) && probe.at <= Date.now() && Date.now() - probe.at < 6 * 60 * 60 * 1000
 
-if (probe?.levels?.length && probe.direct && probe.evidenceVersion === 2 && fresh(probe) && probeMatchesGateway(probe) && activeMatches(probe)) {
+if (probe?.direct && freshEvidence(probe) && probeMatchesGateway(probe) && activeMatches(probe)) {
   const supported = probe.levels.filter((level) => CLAUDE_LEVELS.includes(level))
   const unsupported = unsupportedClaudeLevels(probe.levels)
   const canonical = aliases[modelName]
   lines.push(
-    `${modelName} 的网关实测档位: ${probe.levels.join(" / ")}（证据: ${probe.source}, ${probe.from}）`,
+    `${modelName} 的网关声明档位: ${probe.levels.join(" / ")}（证据: ${probe.source}, ${probe.from}）`,
   )
   if (canonical) lines.push(`网关别名映射: ${modelName} → ${canonical}`)
   if (unsupported.length > 0) {
     lines.push(
-      `⚠ 不要选 ${unsupported.join(" / ")}：Claude 的选择器仍会显示它们，但网关实测不支持/会忽略。`,
+      `网关声明未列出 ${unsupported.join(" / ")}；Claude 的选择器仍可能显示这些档位。`,
     )
   } else {
     lines.push("已有声明覆盖 Claude 的全部选项；不能据此保证推理效果。")
@@ -51,9 +52,9 @@ if (probe?.levels?.length && probe.direct && probe.evidenceVersion === 2 && fres
     `${modelName || "当前模型"}: 尚无此路由的可信 effort 声明，插件不改写档位。`,
   )
   if (probe) lines.push(`最近一次探测: ${probe.source}（${probe.from}）`)
-  if (probe?.direct && probe.evidenceVersion !== 2) lines.push("旧版缓存可能含未经逐档验证的推断，请重新探测。")
-  if (probe?.direct && probe.evidenceVersion === 2 && (!probeMatchesGateway(probe) || !activeMatches(probe))) lines.push("缓存网关与当前 Claude 路由或 provider 配置不一致，请核对并重新探测。")
-  if (probe?.direct && probe.evidenceVersion === 2 && !fresh(probe)) lines.push("缓存已过期，请重新探测。")
+   if (probe?.direct && probe.evidenceVersion !== 3) lines.push("旧版缓存可能含未经验证的推断，请重新探测。")
+   if (probe?.direct && probe.evidenceVersion === 3 && (!probeMatchesGateway(probe) || !activeMatches(probe))) lines.push("缓存网关与当前 Claude 路由或 provider 配置不一致，请核对并重新探测。")
+   if (probe?.direct && probe.evidenceVersion === 3 && !fresh(probe)) lines.push("缓存已过期，请重新探测。")
   if (probe && !probe.direct && probe.levels?.length) {
     lines.push(`别名对应的其他网关/协议仅供参考: ${probe.levels.join(" / ")}；不能作为当前路由的支持结论。`)
   }
@@ -64,7 +65,7 @@ if (probe?.levels?.length && probe.direct && probe.evidenceVersion === 2 && fres
 
 if (currentCache?.models && probeMatchesGateway(currentCache) && activeMatches(currentCache)) {
   const others = Object.entries(currentCache.models)
-    .filter(([model, info]) => model !== modelName && info.evidenceVersion === 2 && fresh(info))
+    .filter(([model, info]) => model !== modelName && freshEvidence(info))
     .map(([model, info]) => `${model}: ${(info.levels ?? []).join(" ") || "unknown"}`)
   if (others.length > 0) lines.push(`其他模型缓存: ${others.join("; ")}`)
 }

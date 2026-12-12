@@ -1,50 +1,24 @@
 # @tscgoods/opencode-effort-discovery
 
-OpenCode 插件：根据网关错误回显、目录或手动覆盖更新模型的 reasoning effort variant。证据不足时不改，声明不保证推理效果。
-
-## 安装
+OpenCode V2 插件：用当前路由的明确 effort 声明更新模型 variants。没有证据时保留宿主默认菜单；默认菜单不代表已经验证。
 
 ```jsonc
-// opencode.jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": [
-    {
-      "package": "@tscgoods/opencode-effort-discovery",
-      "options": {
-        "providers": ["ts-dpsk"],
-        "debug": false
-      }
-    }
-  ]
+  "plugins": [{ "package": "@tscgoods/opencode-effort-discovery" }]
 }
 ```
 
-不写 `providers` 时，默认处理所有 `@ai-sdk/openai-compatible` provider（自建网关、中转站）。
+默认处理有自定义 baseURL 的 OpenAI compatible、OpenAI Responses 和 Anthropic provider。`options.providers` 可限定 provider ID；协议由 provider adapter 决定。官方 OpenCode 目录模型沿用宿主元数据。
 
-## 原理
+每个模型发两次不同非法值请求；只有明确且一致的列表才成为路由声明。JSON 反序列化枚举、冲突回显、非法值返回 2xx 都不会改菜单。目录中其他 provider 的同名模型不作为回退。
 
-档位来源优先级：
+缓存有效期默认六小时，并绑定地址、协议、密钥和 headers 的摘要。旧版、过期或路由变化的缓存不能改菜单；探测失败时历史记录保留原时间戳。后台每分钟检查配置与过期情况，卸载时停止刷新。
 
-1. `options.overrides` 手动指定；
-2. 上游错误回显（发一个非法 `reasoning_effort`，读回 `valid levels: …` 或 `expected one of …`）；
-3. models.dev 目录声明（同 provider 优先，其次 canonical owner）；
-4. 都没有 → 保持 OpenCode 原有展示，不猜也不删。
+| 选项 | 默认 | 用途 |
+|---|---|---|
+| `providers` | `[]` | 限定处理的 provider ID |
+| `ttlMs` | `21600000` | 缓存有效期 |
+| `overrides` | `{}` | 用户声明的 `{ "provider": { "model": ["low", "high"] } }` |
+| `debug` | `false` | 在系统临时目录写入状态日志 |
 
-探测结果按 TTL（默认 6 小时）缓存在插件 storage，重启后立即可用。
-
-## 选项
-
-| 选项 | 默认 | 说明 |
-| --- | --- | --- |
-| `providers` | `[]` | 只处理这些 provider id；留空 = 所有 openai-compatible provider |
-| `ttlMs` | `21600000` | 探测缓存有效期 |
-| `catalogTtlMs` | `86400000` | models.dev 目录缓存有效期 |
-| `overrides` | `{}` | `{ "<providerID>": { "<modelID>": ["low","high","max"] } }` |
-| `debug` | `false` | 输出调试日志 |
-
-## 注意
-
-- 密钥支持明文、`{env:NAME}`、`!command` 三种写法（与 OpenCode provider 配置一致）。
-- 遇到 429/5xx 会保留旧结论并退避重试；探测是真实请求，可能产生费用。
-- 如果某个会话固定了一个被判定不可用的档位，会报 `VariantUnavailableError`，重新选一次模型即可。
+密钥支持明文、`{env:NAME}` 和 `!command`。探针可能产生少量费用。`overrides` 是用户声明，不属于自动验证结果。网关声明不证明实际推理效果。

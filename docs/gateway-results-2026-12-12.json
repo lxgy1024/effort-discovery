@@ -1,0 +1,1749 @@
+{
+  "date": "2026-12-12",
+  "note": "validated denotes route declaration; acceptance is HTTP status only; no secrets or prompt/response bodies retained",
+  "rows": [
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-6.1-terra",
+      "levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "validated",
+      "at": 1797053076179,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "acceptance": {
+        "low": 200,
+        "high": 200,
+        "medium": 200,
+        "xhigh": 200,
+        "max": 200
+      }
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "deepseek-v4.1-flash",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053083325,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "deepseek-v4.1-flash-1017",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053085287,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "codex-auto-review",
+      "levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "source": "validated",
+      "at": 1797053085689,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        }
+      ],
+      "acceptance": {
+        "low": 200,
+        "high": 200,
+        "medium": 200,
+        "xhigh": 200
+      }
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "swe-2",
+      "levels": null,
+      "source": "error",
+      "at": 1797053088190,
+      "evidenceVersion": 3,
+      "observations": [],
+      "baseline": 200
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "deepseek-v4-pro",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053090145,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gemini-3.5-flash",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053091932,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 503,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gemini-3.6-flash",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053092267,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gemini-3.5-flash-lite",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053092354,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 503,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gemini-3.7-flash",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053092586,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gemini-3.8-flash",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053092716,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-5.6-luna",
+      "levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "validated",
+      "at": 1797053092967,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "acceptance": {
+        "high": 200,
+        "low": 200,
+        "medium": 200,
+        "xhigh": 200,
+        "max": 200
+      }
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-5.6-terra",
+      "levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "validated",
+      "at": 1797053093139,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "acceptance": {
+        "low": 200,
+        "medium": 200,
+        "high": 200,
+        "xhigh": 200,
+        "max": 200
+      }
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-1.5",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.5",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.5-flare",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.5-sunburst",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.6",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.6-flare",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-image-2.6-sunburst",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "gpt-6-luna",
+      "levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "validated",
+      "at": 1797053093356,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "acceptance": {
+        "medium": 200,
+        "low": 200,
+        "high": 200,
+        "xhigh": 200,
+        "max": 200
+      }
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "qwen3.8-max",
+      "levels": [
+        "none",
+        "auto",
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "source": "validated",
+      "at": 1797053093582,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "auto",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "auto",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        }
+      ],
+      "acceptance": {
+        "auto": 400,
+        "none": 400,
+        "high": 400,
+        "medium": 400,
+        "low": 400,
+        "max": 400
+      }
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "bigcode/starcoder2-15b",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053093877,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "google/gemma-3-12b-it",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053094262,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "fastino/gliner2-pii",
+      "levels": null,
+      "source": "http-422",
+      "at": 1797053094436,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 422,
+          "levels": null
+        },
+        {
+          "status": 422,
+          "levels": null
+        }
+      ],
+      "baseline": 422
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "google/gemma-3-4b-it",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053094635,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053095120,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "minimaxai/minimax-m3.1-flash",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053095300,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/ai-synthetic-video-detector",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "ts-dpsk",
+      "api": "openai",
+      "model": "swe-2-1",
+      "levels": null,
+      "source": "error",
+      "at": 1797053095331,
+      "evidenceVersion": 3,
+      "observations": [],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/embed-qa-4",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053095656,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/cosmos-reason2-8b",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053095673,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053096497,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053096896,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 503
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/ising-calibration-1.5-31b",
+      "levels": null,
+      "source": "http-400",
+      "at": 1797053097004,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": null
+        },
+        {
+          "status": 400,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-embed-1b",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-embed-8b",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053097205,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-content-safety",
+      "levels": null,
+      "source": "http-400",
+      "at": 1797053097465,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": null
+        },
+        {
+          "status": 400,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nv-embedqa-mistral-7b-v2",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053097486,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": "timeout-or-network"
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nvclip",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053097790,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053097832,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "perplexity-ai/pplx-decider-v1.3",
+      "levels": null,
+      "source": "http-404",
+      "at": 1797053098113,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 404,
+          "levels": null
+        },
+        {
+          "status": 404,
+          "levels": null
+        }
+      ],
+      "baseline": 404
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "snowflake/arctic-embed-l",
+      "source": "not-chat",
+      "levels": null
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "nvidia/riva-translate-4b-instruct-v2",
+      "levels": null,
+      "source": "http-400",
+      "at": 1797053098198,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": null
+        },
+        {
+          "status": 400,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "poolside/laguna-xs-2.1",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053098303,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": "timeout-or-network"
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "stepfun-ai/step-5-preview",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053098616,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "thinkingmachines/inkling-2-mini",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053098801,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "thinkingmachines/inkling-2-small",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053098906,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-newapi--deepseek-v4.1-flash-1017[1m]",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053101833,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-amd-radeon-cloud--GLM-5.3-Flash",
+      "levels": null,
+      "source": "http-400",
+      "at": 1797053101836,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": null
+        },
+        {
+          "status": 400,
+          "levels": null
+        }
+      ],
+      "baseline": 400
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-amd-radeon-cloud--DeepSeek-V4.1-Flash",
+      "levels": null,
+      "source": "http-400",
+      "at": 1797053101839,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": null
+        },
+        {
+          "status": 400,
+          "levels": null
+        }
+      ],
+      "baseline": 400
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-newapi--deepseek-v4.1-flash[1m]",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053102002,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-agentrouter-2--gpt-6.2-astra[1m]",
+      "levels": null,
+      "source": "http-401",
+      "at": 1797053102936,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 401,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-agentrouter-2--gpt-6.2-sol[1m]",
+      "levels": null,
+      "source": "http-401",
+      "at": 1797053103266,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 401,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "nvidia",
+      "api": "openai",
+      "model": "z-ai/glm-5.3-flash",
+      "levels": null,
+      "source": "schema-enum",
+      "at": 1797053106001,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "status": 400,
+          "levels": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "declaredLevels": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "baseline": "timeout-or-network"
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "deepseek-v4.1-flash",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053106081,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "gpt-6.1-terra",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053108387,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "swe-2-1",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053109134,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-omniai/gpt-6-astra",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053111154,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-omniai/gpt-6.1-sol",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053111966,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "claude-proxy",
+      "api": "anthropic",
+      "model": "ccs-claude-newapi--swe-2-1[1m]",
+      "levels": null,
+      "source": "error",
+      "at": 1797053113846,
+      "evidenceVersion": 3,
+      "observations": [],
+      "baseline": 200
+    },
+    {
+      "provider": "codex-proxy",
+      "api": "responses",
+      "model": "gpt-6.1-terra",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053115484,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "codex-proxy",
+      "api": "responses",
+      "model": "deepseek-v4.1-flash",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053115584,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "codex-proxy",
+      "api": "responses",
+      "model": "swe-2-1",
+      "levels": null,
+      "source": "no-validation",
+      "at": 1797053118478,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 200,
+          "levels": null
+        },
+        {
+          "status": 200,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "codex-proxy",
+      "api": "responses",
+      "model": "ccs-omniai/gpt-6.1-sol",
+      "levels": null,
+      "source": "http-502",
+      "at": 1797053120785,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 502,
+          "levels": null
+        },
+        {
+          "status": 502,
+          "levels": null
+        }
+      ],
+      "baseline": "timeout-or-network"
+    },
+    {
+      "provider": "codex-proxy",
+      "api": "responses",
+      "model": "ccs-omniai/gpt-6-astra",
+      "levels": null,
+      "source": "http-502",
+      "at": 1797053121672,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 502,
+          "levels": null
+        },
+        {
+          "status": 502,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "ag",
+      "api": "responses",
+      "model": "gpt-6.2-sol",
+      "levels": null,
+      "source": "http-503",
+      "at": 1797053747446,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 503,
+          "levels": null
+        },
+        {
+          "status": 503,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "ag",
+      "api": "responses",
+      "model": "gpt-6.2-astra",
+      "levels": null,
+      "source": "http-503",
+      "at": 1797053748125,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 503,
+          "levels": null
+        },
+        {
+          "status": 503,
+          "levels": null
+        }
+      ]
+    },
+    {
+      "provider": "omniai",
+      "api": "responses",
+      "model": "gpt-6-astra",
+      "levels": null,
+      "source": "http-502",
+      "at": 1797053123641,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 502,
+          "levels": null
+        },
+        {
+          "status": 502,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    },
+    {
+      "provider": "omniai",
+      "api": "responses",
+      "model": "gpt-6.1-sol",
+      "levels": null,
+      "source": "http-502",
+      "at": 1797053124343,
+      "evidenceVersion": 3,
+      "observations": [
+        {
+          "status": 502,
+          "levels": null
+        },
+        {
+          "status": 502,
+          "levels": null
+        }
+      ],
+      "baseline": 200
+    }
+  ]
+}

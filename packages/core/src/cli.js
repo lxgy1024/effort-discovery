@@ -11,6 +11,7 @@ import {
   resolveLevels,
   resolveSecret,
 } from "./index.js"
+import { routeKey, mergeEvidence, protocol } from "./probe.js"
 
 const HELP = `effort-discovery — 探测模型真正支持的 reasoning effort 档位
 
@@ -79,7 +80,7 @@ async function resolveProvider(args) {
     apiKey: resolveSecret(args["api-key"] ?? entry.apiKey),
     headers: entry.headers ?? {},
     models: Array.isArray(entry.models) ? entry.models : [],
-    api: args.api === "anthropic" ? "anthropic" : entry.api === "anthropic" ? "anthropic" : "openai",
+    api: protocol(args.api ?? entry.api),
   }
 }
 
@@ -90,12 +91,12 @@ function runProbe(provider, modelID) {
     apiKey: provider.apiKey,
     modelID,
     headers: provider.headers,
+    api: provider.api,
   })
 }
 
 function cacheMatches(result, provider) {
-  return result?.evidenceVersion === 2 && result.api === provider.api &&
-    result.baseURL === provider.baseURL && Number.isFinite(result.at) &&
+  return result?.evidenceVersion === 3 && result.route === routeKey(provider) && Number.isFinite(result.at) &&
     result.at <= Date.now() && Date.now() - result.at < DEFAULT_TTL_MS
 }
 
@@ -187,13 +188,8 @@ async function main() {
       if (!result) {
         const probed = await runProbe(provider, modelID)
         // Old cache entries may contain ladder levels inferred by earlier versions.
-        result = { ...probed, evidenceVersion: 2, api: provider.api, baseURL: provider.baseURL }
-        // no-validation/错误不能冲掉已验证证据——网关可能暂时放行非法值。
-        if (probed.source !== "validated" && cached?.source === "validated" && Array.isArray(cached.levels)) {
-          result = { ...cached, kept: true }
-        } else if (result.source !== "error") {
-          await cache.set(provider.id, modelID, result)
-        }
+        result = mergeEvidence({ ...probed, baseURL: provider.baseURL }, cached, cached?.route === routeKey(provider))
+        await cache.set(provider.id, modelID, result)
       }
 
       const levels = resolveLevels({
@@ -202,7 +198,7 @@ async function main() {
         providerID: provider.id,
         modelID,
       })
-      output[modelID] = { levels: levels ?? null, source: result.source }
+      output[modelID] = { ...result, levels: levels ?? null }
       rows.push([provider.id, modelID, (levels ?? []).join(" ") || "(unknown)", result.source])
     }
 
@@ -228,7 +224,7 @@ async function main() {
     let result = cacheMatches(cached, provider) ? cached : undefined
     if (!result) {
       const probed = await runProbe(provider, modelID)
-      result = { ...probed, evidenceVersion: 2, api: provider.api, baseURL: provider.baseURL }
+      result = { ...probed, baseURL: provider.baseURL }
       if (result.source !== "error") await cache.set(provider.id, modelID, result)
     }
 

@@ -19,9 +19,9 @@ const current = matchingModel(entries, modelName)
 const describe = ([model, info]) => {
   const { gateway, agy, intersection } = evidenceFor(info)
   const show = (levels) => levels === null ? "未知" : levels.join(", ") || "无"
-  const at = info.observedAt ?? info.at
+  const at = gateway ? info.at : agy ? info.agyAt : info.at
   const age = Number.isFinite(at) ? `${Math.round((Date.now() - at) / 60000)}分钟前` : "时间未知"
-  return `${model} (${age}): 网关=${show(gateway)}; agy=${show(agy)}; 交集=${show(intersection)}`
+  return `${model} (${age}): 网关=${show(gateway)}; agy=${show(agy)}; 交集=${show(intersection)}${info.historical ? `; 历史声明=${info.historical.levels.join(", ")}（${new Date(info.historical.at).toISOString()}，不作为当前证据）` : ""}`
 }
 
 const lines = current

@@ -3,7 +3,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 
-export const CODEX_EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"]
+import { probeEffort, normalizeBaseURL, freshEvidence, routeKey } from "./shared.mjs"
+export { parseLevels, pickLevels } from "./shared.mjs"
+export const CODEX_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
+export const validEffort = value => typeof value === "string" && /^[a-z0-9_-]+$/.test(value)
 
 export function codexHome() {
   return process.env.CODEX_HOME ?? join(homedir(), ".codex")
@@ -47,9 +50,35 @@ export function loadConfig() {
 
 export function cacheMatchesProvider(cache) {
   const entry = loadConfig().providers?.[cache?.provider]
-  const clean = (value) => typeof value === "string" ? value.replace(/\/+$/, "") : ""
-  return Boolean(entry && (!entry.api || entry.api === "openai") && clean(cache?.baseURL) &&
-    clean(cache.baseURL) === clean(entry.baseURL ?? entry.url))
+  const active = activeRoute()
+  return Boolean(entry && [undefined, "openai", "responses", "openai-responses"].includes(entry.api) &&
+    cache.api === "responses" && cache.route === routeKey({ ...entry, baseURL: entry.baseURL ?? entry.url, api: "responses", apiKey: resolveSecret(entry.apiKey) }) &&
+    active?.api === "responses" && active.credentialsKnown &&
+    cache.route === routeKey(active))
+}
+
+/** Read the active top-level provider; refuse unknown/profile-specific overrides. */
+export function activeRoute() {
+  try {
+    const text = readFileSync(join(codexHome(), "config.toml"), "utf8")
+    const top = text.split(/^\s*\[/m)[0]
+    const id = /^\s*model_provider\s*=\s*["']([^"']+)["']/m.exec(top)?.[1]
+    if (!id) return undefined
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const section = new RegExp(`^\\s*\\[model_providers\\.${escaped}\\]\\s*$([\\s\\S]*?)(?=^\\s*\\[|$(?![\\s\\S]))`, "m").exec(text)?.[1]
+    const baseURL = /^\s*base_url\s*=\s*["']([^"']+)["']/m.exec(section ?? "")?.[1]
+    const api = /^\s*wire_api\s*=\s*["']([^"']+)["']/m.exec(section ?? "")?.[1]
+    const value = key => new RegExp(`^\\s*${key}\\s*=\\s*(["'])(.*?)\\1\\s*(?:#.*)?$`, "m").exec(section ?? "")?.[2]
+    const token = value("experimental_bearer_token")
+    const envKey = value("env_key")
+    const requiresAuth = /^\s*requires_openai_auth\s*=\s*true\s*$/m.test(section ?? "")
+    // Unknown auth/header/profile overrides cannot establish route identity.
+    const overridden = /^\s*profile\s*=/m.test(top) || /(?:http_headers|env_http_headers|query_params)/.test(section ?? "") ||
+      new RegExp(`\\[model_providers\\.${escaped}\\.(?:http_headers|env_http_headers|query_params)\\]`).test(text)
+    const apiKey = token ?? (envKey ? process.env[envKey] : undefined)
+    const credentialsKnown = !overridden && (Boolean(apiKey) || !requiresAuth && !envKey && token === undefined)
+    return baseURL ? { id, baseURL, api, apiKey, credentialsKnown } : undefined
+  } catch { return undefined }
 }
 
 export function resolveSecret(value) {
@@ -68,80 +97,7 @@ export function resolveSecret(value) {
   return raw
 }
 
-export function parseLevels(text) {
-  if (typeof text !== "string") return null
-  const list = "[a-z0-9_-]+(?:\\s*,\\s*[a-z0-9_-]+)*"
-  const clean = (input) =>
-    input
-      .split(",")
-      .map((item) => item.trim().replace(/^[`'"\s]+|[`'"\s.]+$/g, "").toLowerCase())
-      .filter((item) => /^[a-z0-9_-]+$/.test(item))
-  const valid = new RegExp(`valid levels?:\\s*(${list})`, "i").exec(text)
-  if (valid) return clean(valid[1])
-  const expected = /expected one of\s+([^\n]*)/i.exec(text)
-  if (expected) {
-    const tokens = [...expected[1].matchAll(/`([a-z0-9_-]+)`/gi)].map((m) => m[1].toLowerCase())
-    if (tokens.length > 0) return tokens
-  }
-  return null
-}
-
-/** 通用网关可能回显全枚举；只有互相印证的窄子集才算模型级证据 */
-export function pickLevels(candidates) {
-  const specific = candidates.filter((levels) => levels.length > 0 && levels.length < 6)
-  if (specific.length === 0) return null
-  let result = specific[0]
-  for (const levels of specific.slice(1)) {
-    result = result.filter((level) => levels.includes(level))
-  }
-  return result.length > 0 ? result : null
-}
-
-export async function probeOpenAI({ baseURL, apiKey, model, headers = {}, timeoutMs = 20_000 }) {
-  const url = `${String(baseURL).replace(/\/+$/, "")}/chat/completions`
-  let last = { levels: null, source: "error", at: Date.now() }
-  let sawOk = false
-  const candidates = []
-  for (let pass = 0; pass < 2 && !pickLevels(candidates); pass++) {
-    for (const sentinel of ["effort-discovery-probe", "ultra", "maximum", "bogus"]) {
-      let response
-      try {
-        response = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-            ...headers,
-          },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: "user", content: "ping" }],
-            max_tokens: 1,
-            stream: false,
-            reasoning_effort: sentinel,
-          }),
-          signal: AbortSignal.timeout(timeoutMs),
-        })
-      } catch {
-        last = { levels: null, source: "error", at: Date.now() }
-        continue
-      }
-      const text = await response.text()
-      if (response.ok) { sawOk = true; continue }
-      const levels = parseLevels(text)
-      if (levels) {
-        candidates.push(levels)
-        continue
-      }
-      last = { levels: null, source: `http-${response.status}`, at: Date.now() }
-      if ([401, 403, 429].includes(response.status)) return last
-    }
-  }
-  const levels = pickLevels(candidates)
-  if (levels) return { levels, source: "validated", at: Date.now() }
-  if (candidates.length > 0) return { levels: null, source: "no-validation", at: Date.now() }
-  return sawOk ? { levels: null, source: "no-validation", at: Date.now() } : last
-}
+export const probeOpenAI = ({ model, ...input }) => probeEffort({ ...input, modelID: model, api: "responses" })
 
 /** 网关如果直接提供 Codex 原生 catalog（含 supported_reasoning_levels），优先用它 */
 export async function nativeCatalog({ baseURL, apiKey, headers = {}, timeoutMs = 15_000 }) {
@@ -181,9 +137,8 @@ export function patchCatalog(catalog, cacheModels, now = Date.now()) {
 
   for (const model of catalog.models) {
     const info = cacheModels[model.slug]
-    if (info?.evidenceVersion !== 2 || !["validated", "native-catalog"].includes(info.source) || !info?.levels?.length ||
-        !Number.isFinite(info.at) || info.at > now || now - info.at >= 6 * 60 * 60 * 1000) continue
-    const desired = [...new Set(info.levels.filter((level) => CODEX_EFFORTS.includes(level)))]
+    if (!freshEvidence(info, now) || info.api !== "responses") continue
+    const desired = [...new Set(info.levels.filter(validEffort))]
     // Unknown/non-representable values must never produce an invalid or empty catalog.
     if (desired.length === 0) continue
     const before = (model.supported_reasoning_levels ?? []).map((item) =>

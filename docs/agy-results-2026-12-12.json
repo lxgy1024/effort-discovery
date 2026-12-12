@@ -1,0 +1,222 @@
+{
+  "at": 1797053383980,
+  "provider": "agy-native",
+  "models": {
+    "gemini-4-neon-high": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053383980,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053387506
+    },
+    "gemini-4-neon-xhigh": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053387506,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053391031
+    },
+    "gemini-4-neon-medium": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053391031,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053394513
+    },
+    "gemini-4-neon-low": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053394513,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053397752
+    },
+    "gemini-4-carbon-medium": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053397752,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053401108
+    },
+    "gemini-4-carbon-high": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053401108,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053404486
+    },
+    "gemini-4-carbon-low": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053404486,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053408454
+    },
+    "gemini-4-hydrogen-high": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053408454,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053412276
+    },
+    "gemini-4-hydrogen-xhigh": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053412276,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053415596
+    },
+    "gemini-4-hydrogen-medium": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053415596,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053418957
+    },
+    "gemini-4-hydrogen-low": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053418957,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "agyAt": 1797053422352
+    },
+    "gemini-pro-orchestrator-neon": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053422352,
+      "agyAvailable": [],
+      "agyAt": 1797053426047
+    },
+    "gemini-pro-orchestrator": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053426047,
+      "agyAvailable": [],
+      "agyAt": 1797053429376
+    },
+    "gemini-pro-orchestrator-argon": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053429376,
+      "agyAvailable": [],
+      "agyAt": 1797053432952
+    },
+    "claude-opus-5-5-low": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053432952,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053436291
+    },
+    "claude-opus-5-5-medium": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053436291,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053439736
+    },
+    "claude-opus-5-5-high": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053439736,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053443125
+    },
+    "claude-sonnet-5-5-low": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053443125,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053446489
+    },
+    "claude-sonnet-5-5-medium": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053446489,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053449818
+    },
+    "claude-sonnet-5-5-high": {
+      "levels": null,
+      "source": "host-only",
+      "at": 1797053449818,
+      "agyAvailable": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "agyAt": 1797053453210
+    }
+  }
+}

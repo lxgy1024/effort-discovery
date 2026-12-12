@@ -12,6 +12,7 @@ import {
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
+import { mergeEvidence, routeKey } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -71,11 +72,12 @@ if (models.length === 0) {
   process.exit(2)
 }
 
-const result = { at: Date.now(), provider: providerID, baseURL, models: {} }
+const route = routeKey({ baseURL, apiKey, headers: entry?.headers, api: "anthropic" })
+const result = { at: Date.now(), provider: providerID, baseURL, api: "anthropic", route, models: {} }
 const aliases = loadAliases()
 const previous = readJson(cachePath())
 const previousModels =
-  previous?.provider === providerID && previous?.models && typeof previous.models === "object"
+  previous?.provider === providerID && previous.route === route && previous?.models && typeof previous.models === "object"
     ? previous.models
     : {}
 for (const model of models) {
@@ -88,7 +90,7 @@ for (const model of models) {
   const reference = findProbe(model, aliases)
   const fresh = {
     ...probed,
-    evidenceVersion: 2,
+    evidenceVersion: 3,
     alias: aliases[model] ?? null,
     referenceLevels: reference && !reference.direct ? reference.levels : null,
     referenceFrom: reference && !reference.direct ? reference.from : null,
@@ -97,12 +99,9 @@ for (const model of models) {
         ? CLAUDE_LEVELS.filter((level) => !probed.levels.includes(level))
         : null,
   }
-  // no-validation/错误不能冲掉已验证证据——网关可能暂时放行非法值或拒绝 beta 头。
+  // Keep dated history separate from current unknown results.
   const prior = previousModels[model]
-  result.models[model] =
-    fresh.levels == null && prior?.evidenceVersion === 2 && Array.isArray(prior.levels) && prior.levels.length > 0
-      ? { ...prior, kept: true }
-      : fresh
+  result.models[model] = mergeEvidence(fresh, prior, previous?.route === route)
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 writeJson(cachePath(), result)

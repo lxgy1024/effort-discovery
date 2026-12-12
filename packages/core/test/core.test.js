@@ -53,7 +53,7 @@ test("normalizeBaseURL: 去掉尾部斜杠与 /chat/completions，保留 /v1", (
   assert.equal(normalizeBaseURL("https://api.x/v1/chat/completions"), "https://api.x/v1")
 })
 
-test("buildCatalog + catalogLevels: 只认 provider 自己或 canonical owner", () => {
+test("catalog metadata never crosses provider boundaries", () => {
   const json = {
     vendor: {
       models: {
@@ -81,20 +81,20 @@ test("buildCatalog + catalogLevels: 只认 provider 自己或 canonical owner", 
   assert.deepEqual(catalogLevels(catalog, "vendor", "model-a"), ["low", "max"])
   assert.deepEqual(catalogLevels(catalog, "reseller", "model-a"), ["low", "medium", "high", "max"])
   // 没有该 provider 的条目时，用 canonical owner 的声明
-  assert.deepEqual(catalogLevels(catalog, "unknown-gateway", "model-a"), ["low", "max"])
+  assert.equal(catalogLevels(catalog, "unknown-gateway", "model-a"), undefined)
   // canonical 指向别处的模型不会被当成 owner —— 不跨 provider 猜
   assert.equal(catalogLevels(catalog, "unknown-gateway", "model-b"), undefined)
 })
 
-test("resolveLevels: 探针优先于目录", () => {
+test("resolveLevels requires current evidence and never falls back across routes", () => {
   const catalog = { at: 0, owner: { m: ["low"] }, byProvider: {} }
   assert.deepEqual(
-    resolveLevels({ probe: { levels: ["high"], source: "validated", at: 0 }, catalog, providerID: "p", modelID: "m" }),
+    resolveLevels({ probe: { levels: ["high"], source: "validated", at: Date.now(), evidenceVersion: 3 }, catalog, providerID: "p", modelID: "m" }),
     ["high"],
   )
   assert.deepEqual(
     resolveLevels({ probe: { levels: null, source: "no-validation", at: 0 }, catalog, providerID: "p", modelID: "m" }),
-    ["low"],
+    undefined,
   )
   assert.equal(resolveLevels({ probe: { levels: null, source: "error", at: 0 }, providerID: "p", modelID: "m" }), undefined)
 })

@@ -4,6 +4,11 @@ export type ProbeResult = {
   /** validated | no-validation | http-<status> | error */
   source: string
   at: number
+  evidenceVersion?: number
+  api?: "openai" | "responses" | "anthropic"
+  route?: string
+  observations?: Array<{ status: number; levels: string[] | null; schemaOnly?: boolean }>
+  historical?: { levels: string[]; source: string; at: number }
 }
 
 export type CatalogMap = {
@@ -13,6 +18,7 @@ export type CatalogMap = {
 }
 
 export const PROBE_SENTINEL: string
+export const PROBE_SENTINELS: string[]
 export const DEFAULT_TTL_MS: number
 export const CATALOG_TTL_MS: number
 export const MODELSDEV_URL: string
@@ -23,8 +29,10 @@ export const CATALOG_KEY: string
 export function normalizeBaseURL(input: unknown): string | undefined
 export function resolveSecret(value: unknown): string | undefined
 export function parseLevels(text: string): string[] | null
+export function pickLevels(candidates: Array<string[] | null>): string[] | null
 export function probeEffort(input: {
   baseURL: string
+  api?: "openai" | "responses" | "anthropic"
   apiKey?: string
   modelID: string
   headers?: Record<string, string>

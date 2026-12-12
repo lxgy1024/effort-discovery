@@ -40,11 +40,11 @@ test("agy probe CLI isolates providers and never treats a 2xx sentinel as proof"
       env: { ...process.env, EFFORT_DISCOVERY_CONFIG: config, EFFORT_DISCOVERY_HOME: dir, GEMINI_CLI_HOME: dir },
     })
     const result = JSON.parse(stdout)
-    assert.deepEqual(Object.keys(result.models), ["stale", "keep", "model"])
+    assert.deepEqual(Object.keys(result.models), ["model", "keep"])
     assert.equal(result.models.model.source, "no-validation")
     assert.equal(result.models.model.effective, null)
-    assert.deepEqual(result.models.keep.levels, ["low", "high"])
-    assert.equal(result.models.keep.keptLevels, true)
+    assert.equal(result.models.keep.levels, null)
+    assert.equal(result.models.keep.keptLevels, undefined)
     assert.equal(JSON.parse(readFileSync(join(dir, "antigravity.json"), "utf8")).provider, "test")
   } finally {
     await new Promise((resolve) => server.close(resolve))
@@ -60,13 +60,15 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
       res.end(JSON.stringify({ data: [{ id: "native", supported_reasoning_levels: [{ effort: "low" }, { effort: "alien" }] }] }))
       return
     }
-    if (req.url === "/v1/chat/completions") {
+    if (["/v1/chat/completions", "/v1/responses"].includes(req.url)) {
       let body = ""
       req.on("data", (chunk) => { body += chunk })
       req.on("end", () => {
-        const { model, reasoning_effort } = JSON.parse(body)
+        const parsed = JSON.parse(body)
+        const { model } = parsed
+        const reasoning_effort = parsed.reasoning_effort ?? parsed.reasoning?.effort
         if (model === "mixed") {
-          const broad = reasoning_effort === "effort-discovery-probe" || reasoning_effort === "maximum"
+          const broad = reasoning_effort === "effort-discovery-invalid-a"
           res.writeHead(400, { "Content-Type": "application/json" })
           res.end(broad
             ? '{"error":"valid levels: none, minimal, low, medium, high, xhigh, max"}'
@@ -90,12 +92,13 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
     assert.deepEqual(codex.models.echo.levels, ["low", "high", "max"])
     assert.equal(codex.models.echo.source, "validated")
     assert.equal(codex.models.unknown.levels, null)
-    assert.deepEqual(codex.models.native.levels, ["low"])
+    assert.deepEqual(codex.models.native.levels, ["low", "alien"])
     assert.equal(codex.models.native.source, "native-catalog")
     const dsh = JSON.parse((await exec(process.execPath, [dshScript, "--provider", "test", "--json"], { env })).stdout)
     assert.deepEqual(dsh.models.echo.levels, ["low", "high", "max"])
     assert.equal(dsh.models.unknown.source, "no-validation")
-    assert.deepEqual(dsh.models.mixed.levels, ["none", "low", "high", "max"])
+    assert.equal(dsh.models.mixed.levels, null)
+    assert.equal(dsh.models.mixed.source, "inconsistent")
   } finally {
     await new Promise((resolve) => server.close(resolve))
     rmSync(dir, { recursive: true, force: true })

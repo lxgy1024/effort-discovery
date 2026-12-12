@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
-import { agySettingsPath, cachePath, readJson } from "./lib.mjs"
+import { agySettingsPath, cachePath, readJson, cacheMatchesProvider } from "./lib.mjs"
+import { freshEvidence } from "./shared.mjs"
 
 const WRITABLE_LEVELS = ["low", "medium", "high"]
 const LEVEL_LABEL = { low: "Low", medium: "Medium", high: "High" }
@@ -32,7 +33,7 @@ if (args.help) {
 }
 
 const cache = readJson(cachePath())
-if (!cache?.models || !cache.baseURL) {
+if (!cache?.models || !cache.baseURL || !cacheMatchesProvider(cache)) {
   process.stderr.write(`no probe cache at ${cachePath()} — run probe.mjs first\n`)
   process.exit(2)
 }
@@ -48,7 +49,7 @@ for (const model of selected) {
     warnings.push(`model ${model} 不在缓存里，跳过`)
     continue
   }
-  const levels = info.source === "validated" ? info.levels : []
+  const levels = freshEvidence(info) ? info.levels : []
   if (!Array.isArray(levels) || levels.length === 0) {
     warnings.push(`${model}: 没有可信档位（${info.source ?? "unknown"}），跳过`)
     continue

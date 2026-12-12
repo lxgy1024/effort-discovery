@@ -4,7 +4,7 @@ Claude Code 插件：探测 Anthropic Messages 路由的 effort 声明，提供�
 
 Claude Code 2.1.x 里 effort 是 `low / medium / high / xhigh / max`（客户端固定枚举），但网关不一定会全部接受。插件做三件事：
 
-1. **探测**：先发送非法 `output_config.effort`，再根据错误回显或逐档请求收集证据；单档 2xx 不保证实际生效；
+1. **探测**：发送两个不同非法 `output_config.effort`，仅使用明确一致的路由声明；通用枚举和 2xx 不作为支持证据；
 2. **报告**：会话启动 / 切换模型时，把“当前模型支持哪些档位”作为 systemMessage + additionalContext 交给 Claude；
 3. **收窄**：按需把 `maxEffortLevel` 写进 `~/.claude/settings.json`，让 `/effort` 选择器不再展示高于实测上限的档位。
 
@@ -114,7 +114,7 @@ claude --plugin-dir "$env:APPDATA\npm\node_modules\@tscgoods\claude-code-effort-
 
 | 命令 | 作用 |
 | --- | --- |
-| `/effort-discovery:probe-effort` | 现场探测（每个模型每档一次极小请求），结果缓存到 `~/.cache/effort-discovery/claude-code.json` |
+| `/effort-discovery:probe-effort` | 每个模型两次非法值请求，结果缓存到 `~/.cache/effort-discovery/claude-code.json` |
 | `/effort-discovery:apply-effort` | 打印 dry-run 计划；确认后加 `--write` 写入 `maxEffortLevel`（自动备份） |
 
 直接跑脚本也行：
