@@ -1,0 +1,874 @@
+{
+  "at": "2026-12-12T05:58:15.072Z",
+  "opencode": {
+    "plugin": [
+      {
+        "id": "effort-discovery",
+        "source": {
+          "type": "package",
+          "target": "@tscgoods/opencode-effort-discovery@0.7.1",
+          "version": "0.7.1"
+        },
+        "features": {
+          "server": true
+        },
+        "state": {
+          "status": "active"
+        }
+      }
+    ],
+    "models": [
+      {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash-fast",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "muse-ember-1.1-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "muse-ember-1.1-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "subq-savant-1.4-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "subq-savant-1.4-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.4",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m4",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "flint-v1.1-free",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "beam-contributor",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "step-5",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "hy4-flash",
+        "variants": [
+          "none",
+          "high"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "seaglass-alpha-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "tidepool-alpha-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen4-max",
+        "variants": [
+          "none",
+          "low",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "hy4-flash-free",
+        "variants": [
+          "none",
+          "high"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "iceman-free",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "hy4",
+        "variants": [
+          "none",
+          "high"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "longcat-2.5",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "iceman-contributor-free",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "kimi-k3.1-pro",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m3.1-flash",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "deepseek-v4.1-flash-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "nemotron-3.5-super-vl-free",
+        "variants": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gemini-4-argon",
+        "variants": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "claude-haiku-5-5",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "mimo-v2.6-pro",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gpt-6-luna",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "mimo-v2.6-flash",
+        "variants": []
+      },
+      {
+        "provider": "opencode",
+        "model": "mimo-v2.6-flash-free",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "grok-4.7",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "muse-spark-1.3-contributor",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.3-flash",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.8-flash",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.3",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "nemotron-3.5-lightning-free",
+        "variants": []
+      },
+      {
+        "provider": "opencode-go",
+        "model": "muse-spark-1.2-contributor",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.8-max",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "kimi-k3",
+        "variants": [
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gpt-5.6-luna",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.7-plus",
+        "variants": [
+          "none",
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m3",
+        "variants": [
+          "none",
+          "thinking"
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "deepseek-v4-pro",
+        "variants": [
+          "high",
+          "max"
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "big-pickle",
+        "variants": []
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "variants": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "variants": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      {
+        "provider": "omniai",
+        "model": "gpt-6-astra",
+        "variants": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "provider": "omniai",
+        "model": "gpt-6.1-sol",
+        "variants": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      }
+    ]
+  },
+  "codex": {
+    "catalog": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "default": "medium"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "levels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "low"
+      },
+      {
+        "model": "swe-2-1",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "default": "medium"
+      },
+      {
+        "model": "ccs-omniai/gpt-6-astra",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "low"
+      },
+      {
+        "model": "ccs-omniai/gpt-6.1-sol",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "low"
+      }
+    ],
+    "evidence": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "source": "native-catalog",
+        "at": 1797054447423
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "levels": null,
+        "source": "error",
+        "at": 1797054467646
+      },
+      {
+        "model": "swe-2-1",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "source": "native-catalog",
+        "at": 1797054470833
+      },
+      {
+        "model": "ccs-omniai/gpt-6-astra",
+        "levels": null,
+        "source": "http-502",
+        "at": 1797054476940
+      },
+      {
+        "model": "ccs-omniai/gpt-6.1-sol",
+        "levels": null,
+        "source": "http-502",
+        "at": 1797054481096
+      }
+    ]
+  },
+  "claude": {
+    "evidence": [
+      {
+        "model": "ccs-claude-newapi--deepseek-v4.1-flash-1017[1m]",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054445129
+      },
+      {
+        "model": "ccs-claude-newapi--deepseek-v4.1-flash[1m]",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054449961
+      },
+      {
+        "model": "ccs-claude-amd-radeon-cloud--GLM-5.3-Flash",
+        "levels": null,
+        "source": "http-400",
+        "at": 1797054450181
+      },
+      {
+        "model": "ccs-claude-amd-radeon-cloud--DeepSeek-V4.1-Flash",
+        "levels": null,
+        "source": "http-400",
+        "at": 1797054450399
+      },
+      {
+        "model": "ccs-claude-newapi--swe-2-1[1m]",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054454174
+      },
+      {
+        "model": "ccs-claude-agentrouter-2--gpt-6.2-astra[1m]",
+        "levels": null,
+        "source": "http-401",
+        "at": 1797054455245
+      },
+      {
+        "model": "ccs-claude-agentrouter-2--gpt-6.2-sol[1m]",
+        "levels": null,
+        "source": "http-401",
+        "at": 1797054455784
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054459437
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054462945
+      },
+      {
+        "model": "swe-2-1",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054466351
+      },
+      {
+        "model": "ccs-omniai/gpt-6-astra",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054470409
+      },
+      {
+        "model": "ccs-omniai/gpt-6.1-sol",
+        "levels": null,
+        "source": "no-validation",
+        "at": 1797054474236
+      }
+    ]
+  },
+  "dsh": {
+    "runtime": {
+      "at": 1797054997727,
+      "rows": [
+        {
+          "provider": "ts-dpsk",
+          "models": [
+            {
+              "id": "gpt-6.1-terra",
+              "reasoning": {
+                "efforts": [
+                  {
+                    "id": "off",
+                    "name": "Off"
+                  },
+                  {
+                    "id": "low",
+                    "name": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "name": "Medium"
+                  },
+                  {
+                    "id": "high",
+                    "name": "High"
+                  },
+                  {
+                    "id": "xhigh",
+                    "name": "Xhigh"
+                  },
+                  {
+                    "id": "max",
+                    "name": "Max"
+                  }
+                ],
+                "defaultEffort": "off"
+              }
+            },
+            {
+              "id": "deepseek-v4.1-flash",
+              "reasoning": {
+                "efforts": [
+                  {
+                    "id": "off",
+                    "name": "Off"
+                  },
+                  {
+                    "id": "low",
+                    "name": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "name": "Medium"
+                  },
+                  {
+                    "id": "high",
+                    "name": "High"
+                  }
+                ],
+                "defaultEffort": "off"
+              }
+            },
+            {
+              "id": "swe-2-1",
+              "reasoning": {
+                "efforts": [
+                  {
+                    "id": "off",
+                    "name": "Off"
+                  },
+                  {
+                    "id": "low",
+                    "name": "Low"
+                  },
+                  {
+                    "id": "medium",
+                    "name": "Medium"
+                  },
+                  {
+                    "id": "high",
+                    "name": "High"
+                  }
+                ],
+                "defaultEffort": "off"
+              }
+            }
+          ]
+        },
+        {
+          "provider": "ag",
+          "models": [
+            {
+              "id": "gpt-6.2-sol"
+            },
+            {
+              "id": "gpt-6.2-astra"
+            }
+          ]
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "provider": "ts-dpsk",
+        "models": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "levels": null,
+            "source": "no-validation",
+            "at": 1797054447000
+          },
+          {
+            "model": "deepseek-v4.1-flash-1017",
+            "levels": null,
+            "source": "no-validation",
+            "at": 1797054451926
+          },
+          {
+            "model": "gpt-6.1-terra",
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "source": "validated",
+            "at": 1797054452321
+          },
+          {
+            "model": "swe-2",
+            "levels": null,
+            "source": "no-validation",
+            "at": 1797054454561
+          },
+          {
+            "model": "swe-2-1",
+            "levels": null,
+            "source": "no-validation",
+            "at": 1797054456696
+          },
+          {
+            "model": "codex-auto-review",
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh"
+            ],
+            "source": "validated",
+            "at": 1797054457073
+          },
+          {
+            "model": "deepseek-v4-pro",
+            "levels": null,
+            "source": "no-validation",
+            "at": 1797054461520
+          },
+          {
+            "model": "gpt-5.6-luna",
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "source": "validated",
+            "at": 1797054461897
+          },
+          {
+            "model": "gpt-5.6-terra",
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "source": "validated",
+            "at": 1797054462255
+          },
+          {
+            "model": "gpt-6-luna",
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "source": "validated",
+            "at": 1797054462639
+          },
+          {
+            "model": "qwen3.8-max",
+            "levels": [
+              "none",
+              "auto",
+              "low",
+              "medium",
+              "high",
+              "max"
+            ],
+            "source": "validated",
+            "at": 1797054463037
+          }
+        ]
+      },
+      {
+        "provider": "ag",
+        "models": [
+          {
+            "model": "gpt-6.2-sol",
+            "levels": null,
+            "source": "http-503",
+            "at": 1797054464830
+          },
+          {
+            "model": "gpt-6.2-astra",
+            "levels": null,
+            "source": "http-503",
+            "at": 1797054465482
+          }
+        ]
+      }
+    ]
+  }
+}

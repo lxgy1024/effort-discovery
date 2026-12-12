@@ -1,6 +1,6 @@
 # 2026-12-12 compatibility verification
 
-Target plugin release: 0.7.1. Tests distinguish gateway declarations, request acceptance, host metadata, actual plugin loading and historical caches. None of these measures reasoning quality. The 0.7.0 tag was blocked before publishing by a Node 22/24 test-runner invocation incompatibility; 0.7.1 corrects the invocation.
+Target plugin release: 0.7.2. Tests distinguish gateway declarations, request acceptance, host metadata, actual plugin loading and historical caches. None of these measures reasoning quality. The 0.7.0 tag was blocked before publishing by a Node 22/24 test-runner invocation incompatibility. Release 0.7.1 passed all six CI environments and published; actual dsh startup then exposed a volatile TTL value that must be read using `.get()`. Release 0.7.2 fixes it and tests through the real schemastery Config wrapper.
 
 ## Host contracts
 
@@ -62,3 +62,15 @@ The suite covers every nonempty subset of ten effort names (1,023 combinations),
 All six tarballs are checked for their manifests and standalone shared probe. They are installed together in a new directory with Unicode and spaces and their CLIs are launched there. Release CI requires the test suite and packaging to pass on Windows, Linux and macOS with Node 22 and 24 before publishing.
 
 No universal device or model guarantee is made: host menus have different capabilities, authentication and upstream quotas can block verification, and some servers ignore effort entirely. dsh's desktop profile is managed by Electron; this machine's discovered desktop launcher opens the Web host. No installed Electron dsh executable was found in the inspected program directories.
+
+## Actual host loading and selector metadata
+
+The [host report](host-results-2026-12-12.json) records installed-host API results, including all 49 OpenCode model rows (44 native directory rows and five custom models), all five Codex catalog rows, and dsh's `llm.resolveModelInfo` output from a real Web profile startup.
+
+OpenCode's Terra variants are `low/medium/high/xhigh/max`. DeepSeek and SWE retain unverified host defaults; OmniAI also retains defaults because invalid-effort discovery fails. Native OpenCode model variants are host directory metadata, not individually inferred by this plugin.
+
+dsh's running model metadata for Terra contains `off/low/medium/high/xhigh/max` after the volatile TTL fix. `off` is the pre-existing host option. DeepSeek/SWE retain `off/low/medium/high`; those lists are not verified gateway support. agentrouter has no adjustable effort metadata and returns 503 to discovery requests.
+
+Codex `debug models` exposes the configured five rows. Fresh native metadata applies to DeepSeek/SWE; Terra's latest probe timed out and OmniAI returns 502 for invalid effort, so their existing catalog is left as unverified metadata. The guard confirms the actual active token and URL match the cache and currently finds no applicable changes.
+
+Claude's installed SessionStart script emits `no-validation` for the active DeepSeek alias, with no artificial cap. agy's installed hook reports the queried 20-model metadata. Claude and Codex already-open sessions need a new session to load replaced plugin files; OpenCode's package change was observed through live reload.

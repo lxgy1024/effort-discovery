@@ -18,6 +18,7 @@ export const Config = z.object({
 const TARGET_ADAPTER = "dsh-llm-pi-ai"
 const LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"]
 const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000
+const valueOf = (value, fallback) => (typeof value?.get === "function" ? value.get() : value) ?? fallback
 const normalizeURL = (value) => typeof value === "string" ? value.replace(/\/+$/, "") : ""
 
 function cacheDir() {
@@ -189,12 +190,12 @@ export default {
         resolve(fiber, raw)
         const cache = readCache()
         if (!cache) {
-          if (config?.diag) diag(`no cache at ${cachePath()}`)
+          if (valueOf(config?.diag, false)) diag(`no cache at ${cachePath()}`)
           return raw
         }
         try {
-          const next = transformProviders(raw, cache, config?.ttlMs ?? DEFAULT_TTL_MS, Date.now(), credentials)
-          if (config?.diag) {
+          const next = transformProviders(raw, cache, valueOf(config?.ttlMs, DEFAULT_TTL_MS), Date.now(), credentials)
+          if (valueOf(config?.diag, false)) {
             const before = []
             for (const profile of Object.values(raw?.providers ?? {})) {
               for (const model of profile?.models ?? []) before.push(`${model.id}=${JSON.stringify(model.reasoningEfforts)}`)
@@ -207,7 +208,7 @@ export default {
           }
           return next
         } catch (error) {
-          if (config?.diag) diag(`transform failed: ${String(error)}`)
+          if (valueOf(config?.diag, false)) diag(`transform failed: ${String(error)}`)
           return raw
         }
       },

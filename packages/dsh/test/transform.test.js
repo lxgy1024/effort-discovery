@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import plugin, { transformProviders } from "../lib/index.js"
+import plugin, { Config, transformProviders } from "../lib/index.js"
 import { routeKey } from "../scripts/shared.mjs"
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
 
 const now = 1_000_000
 const model = () => ({ id: "shared", reasoningEfforts: { off: null, low: "low", medium: "medium" } })
@@ -66,4 +69,26 @@ test("dsh credential references must resolve to the same key as the probe", () =
   assert.deepEqual(transformProviders(input, data, 1000, now), input)
   assert.deepEqual(transformProviders(input, data, 1000, now, { TEST_ROUTE_KEY: "test-two" }), input)
   assert.deepEqual(transformProviders(input, data, 1000, now, { TEST_ROUTE_KEY: "test-one" }).providers.one.models[0].reasoningEfforts, { off: null, low: "low", high: "high" })
+})
+
+test("dsh reads schemastery volatile TTL values through the actual Config schema", () => {
+  const dir = mkdtempSync(join(tmpdir(), "effort volatile "))
+  const previous = process.env.EFFORT_DISCOVERY_HOME
+  process.env.EFFORT_DISCOVERY_HOME = dir
+  try {
+    const data = cache()
+    data.models.shared.at = Date.now() - 100
+    writeFileSync(join(dir, "dsh.json"), JSON.stringify(data))
+    let handler
+    const config = Config({ ttlMs: 60_000, diag: false })
+    plugin.apply({ on: (_event, fn) => { handler = fn } }, config)
+    const fiber = { entry: { options: { name: "@deepseek-ai/dsh-llm-pi-ai" } } }
+    assert.deepEqual(handler(fiber, raw).providers.one.models[0].reasoningEfforts, { off: null, low: "low", high: "high" })
+    const expired = Config({ ttlMs: 1 })
+    plugin.apply({ on: (_event, fn) => { handler = fn } }, expired)
+    assert.deepEqual(handler(fiber, raw), raw())
+  } finally {
+    if (previous === undefined) delete process.env.EFFORT_DISCOVERY_HOME; else process.env.EFFORT_DISCOVERY_HOME = previous
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

@@ -1,6 +1,6 @@
 {
   "name": "effort-discovery",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Report gateway effort evidence and optionally set Claude Code's maximum effort level.",
   "author": {
     "name": "tscgoods"
