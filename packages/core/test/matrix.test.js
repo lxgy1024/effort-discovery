@@ -50,6 +50,7 @@ function mockGateway() {
         const parsed = JSON.parse(body)
         const model = parsed.model
         const sentinel = parsed.reasoning_effort ?? parsed.reasoning?.effort
+        if (expectedOpenAI[model]?.includes(parsed.reasoning_effort)) return json(200, { choices: [{ message: { content: "ok" } }] })
         if (model === "swe-2") return json(200, { choices: [] })
         if (model === "gpt-6.1-terra") {
           return json(400, { error: { message: "effort not supported, valid levels: low, medium, high, xhigh, max" } })

@@ -67,6 +67,11 @@ test("Codex and dsh probe CLIs preserve gateway evidence and 2xx unknowns", asyn
         const parsed = JSON.parse(body)
         const { model } = parsed
         const reasoning_effort = parsed.reasoning_effort ?? parsed.reasoning?.effort
+        if (model === "echo" && parsed.reasoning_effort === "low") {
+          res.writeHead(200, { "Content-Type": "application/json" })
+          res.end(JSON.stringify({ choices: [{ message: { content: "ok" } }] }))
+          return
+        }
         if (model === "mixed") {
           const broad = reasoning_effort === "effort-discovery-invalid-a"
           res.writeHead(400, { "Content-Type": "application/json" })

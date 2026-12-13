@@ -22,7 +22,7 @@ level "x" not supported, valid levels: none, low, high, max
 unknown variant `x`, expected one of `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`
 ```
 
-探针针对 Chat Completions、Responses 或 Anthropic Messages 发送两个不同非法值。只接受明确且一致的路由声明；通用 JSON 枚举、冲突列表、非法值返回 2xx 均保持未知。完整保留六档以上和自定义值，宿主适配器只映射其能表达的档位。声明不能证明推理效果，也不能自动套用到其他路由。
+探针针对 Chat Completions、Responses 或 Anthropic Messages 发送两个不同非法值。只接受明确且一致的路由声明。Chat 还会从列表中取一档试发，优先 `low`，防止代理列出档位而上游拒绝整个参数。通用 JSON 枚举、冲突列表、非法值返回 2xx 均保持未知。完整保留六档以上和自定义值，宿主适配器只映射其能表达的档位。声明不能证明推理效果，也不能自动套用到其他路由。
 
 ## 共享配置
 
@@ -93,7 +93,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-当前六个包统一为 `0.8.0`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
+当前六个包统一为 `0.8.1`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
 
 ## 友链
 

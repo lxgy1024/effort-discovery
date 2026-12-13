@@ -12,7 +12,7 @@ node scripts/probe.mjs --host-only --json
 
 如需检查 OpenAI 兼容网关：`node scripts/probe.mjs --provider my-provider --agy --json`。共享配置在 `~/.config/effort-discovery.json`，缓存在 `~/.cache/effort-discovery/antigravity.json`。`--agy` 同时查询宿主，但两者可能使用不同路由；交集仅供对照。
 
-证据超过六小时或路由变动后不再用作当前支持范围。网关和宿主观察分别计时，历史记录不会被新探测刷新日期。旧版 `restoredLevels` 不算当前证据。会话报告保留完整网关档位，包括宿主不能表示的值。
+Chat 网关返回一致列表后会追加一次真实请求，抽查其中一档，优先 `low`。证据超过六小时或路由变动后不再用作当前支持范围。网关和宿主观察分别计时，历史记录不会被新探测刷新日期。旧版 `restoredLevels` 不算当前证据。会话报告保留完整网关档位，包括宿主不能表示的值。
 
 `SessionStart` 报告证据，`PreInvocation` 对未列出的档位给出提醒，均不改配置。Node 20+ 可独立运行脚本，无需额外 npm 依赖。
 

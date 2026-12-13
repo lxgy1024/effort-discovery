@@ -49,8 +49,18 @@ export function pickLevels(candidates) {
   return candidates.every(levels => levels.length === first.length && levels.every(level => first.includes(level))) ? first : null
 }
 
+export function currentEvidence(info) {
+  if (info?.evidenceVersion !== EVIDENCE_VERSION) return false
+  // Pre-0.8.1 Chat declarations lack a positive control. Re-probe those only.
+  if (info.api === "openai" && info.source === "validated") {
+    return Array.isArray(info.checks) && Array.isArray(info.levels) &&
+      info.checks.some(check => check?.outcome === "reply" && info.levels.includes(check.effort))
+  }
+  return true
+}
+
 export function freshEvidence(info, now = Date.now(), ttlMs = DEFAULT_TTL_MS) {
-  return info?.evidenceVersion === EVIDENCE_VERSION && ["validated", "native-catalog", "candidate-tested"].includes(info.source) &&
+  return currentEvidence(info) && ["validated", "native-catalog", "candidate-tested"].includes(info.source) &&
     Array.isArray(info.levels) && info.levels.length > 0 && Number.isFinite(info.at) && info.at <= now && now - info.at < ttlMs
 }
 
@@ -138,6 +148,22 @@ export async function probeEffort({ baseURL, apiKey, modelID, api = "openai", he
   }
   if (observations.some(o => o.schemaOnly)) return finish("schema-enum", null, observations)
   const levels = observations.length === candidates.length ? pickLevels(candidates) : null
+  // A proxy can list valid levels before forwarding to a Chat model that
+  // rejects the parameter itself. Check one declared value, preferring low.
+  if (levels && wire === "openai") {
+    const effort = levels.includes("low") ? "low" : levels.find(level => !["none", "auto"].includes(level)) ?? levels[0]
+    try {
+      const response = await request(effort)
+      const text = await response.text()
+      let json
+      try { json = JSON.parse(text) } catch {}
+      const reply = response.ok && !json?.error && Array.isArray(json?.choices) && json.choices.length > 0
+      const rejected = [400, 422].includes(response.status) && /reasoning[._]effort|\beffort\b/i.test(text)
+      const source = reply ? "validated" : rejected ? "inconsistent" : response.ok ? "inconclusive" : `http-${response.status}`
+      const checks = [{ effort, status: response.status, outcome: reply ? "reply" : rejected ? "rejected" : "unknown" }]
+      return { ...finish(source, reply ? levels : null, observations), checks }
+    } catch { return finish("error", null, observations) }
+  }
   if (levels) return finish("validated", levels, observations)
   if (candidates.length) return finish("inconsistent", null, observations)
   if (verifyCandidates === true && wire === "responses" && effortRejections === controls.length) {

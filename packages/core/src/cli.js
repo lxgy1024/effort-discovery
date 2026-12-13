@@ -11,7 +11,7 @@ import {
   resolveLevels,
   resolveSecret,
 } from "./index.js"
-import { routeKey, mergeEvidence, protocol } from "./probe.js"
+import { currentEvidence, routeKey, mergeEvidence, protocol } from "./probe.js"
 
 const HELP = `effort-discovery — 探测模型真正支持的 reasoning effort 档位
 
@@ -98,7 +98,7 @@ function runProbe(provider, modelID) {
 }
 
 function cacheMatches(result, provider) {
-  return result?.evidenceVersion === 3 && (provider.verifyCandidates || result.source !== "candidate-tested") &&
+  return currentEvidence(result) && (provider.verifyCandidates || result.source !== "candidate-tested") &&
     result.route === routeKey(provider) && Number.isFinite(result.at) &&
     result.at <= Date.now() && Date.now() - result.at < DEFAULT_TTL_MS
 }

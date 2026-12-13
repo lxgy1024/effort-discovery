@@ -17,11 +17,41 @@ test("every subset of current effort names is preserved without guessed intermed
   try {
     for (let mask = 1; mask < 1 << names.length; mask++) {
       const levels = names.filter((_, i) => mask & 1 << i)
-      globalThis.fetch = async () => new Response(`effort invalid; valid levels: ${levels.join(", ")}`, { status: 400 })
+      globalThis.fetch = async (_, options) => levels.includes(JSON.parse(options.body).reasoning_effort)
+        ? Response.json({ choices: [{ message: { content: "ok" } }] })
+        : new Response(`effort invalid; valid levels: ${levels.join(", ")}`, { status: 400 })
       const result = await probeEffort({ baseURL: "https://test.invalid/v1", modelID: `fixture-${mask}` })
       assert.deepEqual(result.levels, levels, `subset ${mask}`)
     }
   } finally { globalThis.fetch = original }
+})
+
+test("Chat declarations need a working positive control, including on migration", async t => {
+  let response
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    const value = JSON.parse(options.body).reasoning_effort
+    if (value === "low") return response
+    return new Response("valid levels: none, low, medium, high", { status: 400 })
+  })
+  const input = { baseURL: "https://one.test/v1", modelID: "proxy" }
+  for (const [status, body, source] of [
+    [400, { error: { message: "Unrecognized request argument supplied: reasoning_effort" } }, "inconsistent"],
+    [429, { error: "rate limit" }, "http-429"],
+    [200, { choices: [] }, "inconclusive"],
+    [200, { error: "upstream", choices: [{}] }, "inconclusive"],
+  ]) {
+    response = Response.json(body, { status })
+    const result = await probeEffort(input)
+    assert.equal(result.source, source)
+    assert.equal(result.levels, null)
+    assert.equal(result.observations.length, 2)
+    assert.equal(result.checks[0].status, status)
+    assert.equal(freshEvidence(result), false)
+  }
+  response = Response.json({ choices: [{ message: { content: "ok" } }] })
+  const result = await probeEffort(input)
+  assert.equal(freshEvidence(result), true)
+  assert.equal(freshEvidence({ ...result, checks: undefined }), false)
 })
 
 test("schema enums, mixed acceptance, auth failures and unrelated errors never become support", async () => {

@@ -8,7 +8,7 @@ export type ProbeResult = {
   api?: "openai" | "responses" | "anthropic"
   route?: string
   observations?: Array<{ status: number; levels: string[] | null; schemaOnly?: boolean }>
-  checks?: Array<{ effort: string | null; status: number; outcome: "completed" | "incomplete" | "rejected" | "unknown" }>
+  checks?: Array<{ effort: string | null; status: number; outcome: "reply" | "completed" | "incomplete" | "rejected" | "unknown" }>
   historical?: { levels: string[]; source: string; at: number }
 }
 

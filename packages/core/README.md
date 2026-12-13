@@ -17,7 +17,9 @@ npx @tscgoods/effort-discovery-core check --provider my-provider --model my-mode
 
 密钥支持明文、`{env:NAME}`、`!command`。环境变量 `EFFORT_DISCOVERY_CONFIG`、`EFFORT_DISCOVERY_HOME` 分别覆盖配置与缓存位置。
 
-每个模型发送两个不同非法值；只使用明确一致的路由声明。通用 JSON 枚举、冲突、非法值 2xx 不作为支持范围。不会按模型名字猜档位，也不会把六档以上的列表截断。
+每个模型发送两个不同非法值，只使用明确一致的路由声明。通用 JSON 枚举、冲突、非法值 2xx 不作为支持范围。不会按模型名字猜档位，也不会把六档以上的列表截断。
+
+自 0.8.1 起，Chat Completions 收到一致声明后，会从列表中取一档（优先 `low`）发送 `max_tokens: 1` 的真实请求。只有 2xx、无错误且 `choices` 非空时才使用该列表。`checks` 记录这次抽样，其他档位仍只来自声明。每模型默认至多三次请求，可能计费。旧 Chat 声明缺少抽样结果时需重新探测。
 
 | source | 含义 |
 |---|---|

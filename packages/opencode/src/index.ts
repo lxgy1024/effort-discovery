@@ -3,7 +3,7 @@ import { execSync } from "node:child_process"
 import { appendFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { probeEffort, parseLevels, pickLevels, routeKey, normalizeBaseURL, freshEvidence, mergeEvidence } from "../scripts/shared.mjs"
+import { probeEffort, parseLevels, pickLevels, routeKey, normalizeBaseURL, currentEvidence, freshEvidence, mergeEvidence } from "../scripts/shared.mjs"
 
 export { probeEffort, parseLevels, pickLevels }
 export type Options = {
@@ -86,7 +86,7 @@ export default Plugin.define({
           const id = key(provider.id, modelID)
           const previous = probes.get(id)
           const matches = previous?.route === routeKey(route)
-          if (matches && previous.evidenceVersion === 3 && previous.at <= Date.now() && Date.now() - previous.at < ttlMs) continue
+          if (matches && currentEvidence(previous) && previous.at <= Date.now() && Date.now() - previous.at < ttlMs) continue
           const result = await probeEffort({ ...route, modelID })
           if (stopped) return
           const merged = mergeEvidence(result, previous, matches)
