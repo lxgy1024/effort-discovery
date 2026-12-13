@@ -1,0 +1,94 @@
+{
+  "at": "2026-12-13T13:41:22.383Z",
+  "hosts": [
+    {
+      "host": "OpenCode",
+      "hostVersion": "2.5.1",
+      "version": "0.8.1",
+      "active": true
+    },
+    {
+      "host": "Claude Code",
+      "hostVersion": "2.1.346",
+      "version": "0.8.1",
+      "active": true
+    },
+    {
+      "host": "Codex",
+      "hostVersion": "0.177.4",
+      "version": "0.8.2",
+      "active": true
+    },
+    {
+      "host": "agy",
+      "hostVersion": "1.5.30",
+      "version": "0.8.1",
+      "active": true
+    },
+    {
+      "host": "dsh Web",
+      "hostVersion": "0.3.0-rc.1",
+      "version": "0.8.1",
+      "active": true
+    }
+  ],
+  "globals": [
+    {
+      "name": "@tscgoods/antigravity-effort-discovery",
+      "version": "0.8.1"
+    },
+    {
+      "name": "@tscgoods/claude-code-effort-discovery",
+      "version": "0.8.1"
+    },
+    {
+      "name": "@tscgoods/codex-effort-discovery",
+      "version": "0.8.2"
+    }
+  ],
+  "registry": {
+    "at": "2026-12-13T13:41:03.565Z",
+    "registry": [
+      {
+        "name": "@tscgoods/antigravity-effort-discovery",
+        "version": "0.8.1",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      },
+      {
+        "name": "@tscgoods/claude-code-effort-discovery",
+        "version": "0.8.1",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      },
+      {
+        "name": "@tscgoods/codex-effort-discovery",
+        "version": "0.8.2",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      },
+      {
+        "name": "@tscgoods/dsh-effort-discovery",
+        "version": "0.8.1",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      },
+      {
+        "name": "@tscgoods/opencode-effort-discovery",
+        "version": "0.8.1",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      },
+      {
+        "name": "@tscgoods/effort-discovery-core",
+        "version": "0.8.1",
+        "tarball": "downloaded",
+        "integrityChecked": true
+      }
+    ]
+  },
+  "desktop": {
+    "standaloneInstalled": false,
+    "launcher": "dsh Web"
+  }
+}

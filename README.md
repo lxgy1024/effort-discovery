@@ -69,13 +69,13 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 ## 兼容性与能力边界
 
-2026-12-13 复核版本。[上轮报告](docs/verification-2026-12-12.md)记录了 0.7.2 的基线。
+查看 [五宿主实机报告](docs/verification-2026-12-13.md)、[逐模型菜单与请求](docs/host-results-2026-12-13.json)和[网关逐档记录](docs/gateway-results-2026-12-13.json)。[上轮报告](docs/verification-2026-12-12.md)记录了 0.7.2 的基线。
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
 | OpenCode | 2.5.1 | V2 transform 按协议写入 effort，保留同档位设置 | 官方目录由宿主管理 |
 | DeepSeek Harness | 0.3.0-rc.1 | Cordis 4.2.0 配置变换，支持 Responses 候选逐档验证 | 内部接口，最多七项，desktop 由 Electron 管理 |
-| Codex CLI | 0.177.4 | 支持 none/ultra/persistent/自定义档位，按精确 slug 刷新 | catalog 启动时读取，元数据不证明实际推理效果 |
+| Codex CLI | 0.177.4 | 支持 none/ultra/persistent/自定义档位，按精确 slug 刷新，可用 `catalogChecks` 复核被拒绝的目录项 | catalog 启动时读取，元数据不证明实际推理效果 |
 | Claude Code | 2.1.346 | 严格清单校验；支持新 hook 的字符串 model 字段 | 上限不能删除中间档位；跨协议别名只是参考 |
 | Antigravity CLI | 1.5.30 | 枚举账号模型逐项查询 /effort，单独保存宿主证据 | hook 无法改菜单，customModels 仍属实验功能 |
 
@@ -93,7 +93,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-当前六个包统一为 `0.8.1`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
+当前 Codex 插件为 `0.8.2`，其余五个包为 `0.8.1`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
 
 ## 友链
 

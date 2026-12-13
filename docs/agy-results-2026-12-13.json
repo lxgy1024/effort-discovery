@@ -1,0 +1,242 @@
+{
+  "at": "2026-12-13T13:41:22.383Z",
+  "version": "0.8.1",
+  "models": [
+    {
+      "model": "gemini-4-neon-high",
+      "family": "gemini-4-neon",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "high",
+      "observed": "high",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-neon-xhigh",
+      "family": "gemini-4-neon",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "xhigh",
+      "observed": "xhigh",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-neon-medium",
+      "family": "gemini-4-neon",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "medium",
+      "observed": "medium",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-neon-low",
+      "family": "gemini-4-neon",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "low",
+      "observed": "low",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-carbon-medium",
+      "family": "gemini-4-carbon",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "medium",
+      "observed": "medium",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-carbon-high",
+      "family": "gemini-4-carbon",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "high",
+      "observed": "high",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-carbon-low",
+      "family": "gemini-4-carbon",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "low",
+      "observed": "low",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-hydrogen-high",
+      "family": "gemini-4-hydrogen",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "high",
+      "observed": "high",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-hydrogen-xhigh",
+      "family": "gemini-4-hydrogen",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "xhigh",
+      "observed": "xhigh",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-hydrogen-medium",
+      "family": "gemini-4-hydrogen",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "medium",
+      "observed": "medium",
+      "matched": true
+    },
+    {
+      "model": "gemini-4-hydrogen-low",
+      "family": "gemini-4-hydrogen",
+      "available": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "selected": "low",
+      "observed": "low",
+      "matched": true
+    },
+    {
+      "model": "gemini-pro-orchestrator-neon",
+      "family": "gemini-pro-orchestrator-neon",
+      "available": [],
+      "selected": null,
+      "observed": null,
+      "matched": true
+    },
+    {
+      "model": "gemini-pro-orchestrator",
+      "family": "gemini-pro-orchestrator",
+      "available": [],
+      "selected": null,
+      "observed": null,
+      "matched": true
+    },
+    {
+      "model": "gemini-pro-orchestrator-argon",
+      "family": "gemini-pro-orchestrator-argon",
+      "available": [],
+      "selected": null,
+      "observed": null,
+      "matched": true
+    },
+    {
+      "model": "claude-opus-5-5-low",
+      "family": "claude-opus-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "low",
+      "observed": "low",
+      "matched": true
+    },
+    {
+      "model": "claude-opus-5-5-medium",
+      "family": "claude-opus-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "medium",
+      "observed": "medium",
+      "matched": true
+    },
+    {
+      "model": "claude-opus-5-5-high",
+      "family": "claude-opus-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "high",
+      "observed": "high",
+      "matched": true
+    },
+    {
+      "model": "claude-sonnet-5-5-low",
+      "family": "claude-sonnet-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "low",
+      "observed": "low",
+      "matched": true
+    },
+    {
+      "model": "claude-sonnet-5-5-medium",
+      "family": "claude-sonnet-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "medium",
+      "observed": "medium",
+      "matched": true
+    },
+    {
+      "model": "claude-sonnet-5-5-high",
+      "family": "claude-sonnet-5-5",
+      "available": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selected": "high",
+      "observed": "high",
+      "matched": true
+    }
+  ]
+}

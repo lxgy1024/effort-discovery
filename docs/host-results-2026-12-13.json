@@ -1,0 +1,2465 @@
+{
+  "at": "2026-12-13T13:41:22.383Z",
+  "version": "0.8.1",
+  "opencode": {
+    "pluginVersion": "0.8.1",
+    "state": "active",
+    "models": [
+      {
+        "provider": "opencode-go",
+        "model": "muse-ember-1.1-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "minimal",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "muse-ember-1.1-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "minimal",
+            "status": "completed"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "subq-savant-1.4-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "subq-savant-1.4-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m4",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.4",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "flint-v1.1-free",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "beam-contributor",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "step-5",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "hy4-flash",
+        "variants": [
+          "none",
+          "high"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "tidepool-alpha-free",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "minimal",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "low",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "medium",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "high",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "xhigh",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "max",
+            "status": "provider.invalid-request",
+            "http": 400
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "hy4-flash-free",
+        "variants": [
+          "none",
+          "high"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen4-max",
+        "variants": [
+          "none",
+          "low",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "iceman-free",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "hy4",
+        "variants": [
+          "none",
+          "high"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "longcat-2.5",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "provider.invalid-request",
+            "http": 400
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "iceman-contributor-free",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "kimi-k3.1-pro",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m3.1-flash",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "deepseek-v4.1-flash-free",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "nemotron-3.5-super-vl-free",
+        "variants": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "completed"
+          },
+          {
+            "level": "minimal",
+            "status": "completed"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gemini-4-argon",
+        "variants": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "claude-haiku-5-5",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "mimo-v2.6-flash-free",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gpt-6-luna",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "mimo-v2.6-pro",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "mimo-v2.6-flash",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "grok-4.7",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "muse-spark-1.3-contributor",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "minimal",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.8-flash",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.3-flash",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "glm-5.3",
+        "variants": [
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "nemotron-3.5-lightning-free",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "muse-spark-1.2-contributor",
+        "variants": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "minimal",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.8-max",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "kimi-k3",
+        "variants": [
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "max",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "gpt-5.6-luna",
+        "variants": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "qwen3.7-plus",
+        "variants": [
+          "none",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "minimax-m3",
+        "variants": [
+          "none",
+          "thinking"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "provider.go-access",
+            "http": 403
+          }
+        ]
+      },
+      {
+        "provider": "opencode-go",
+        "model": "deepseek-v4-pro",
+        "variants": [
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "high",
+            "status": "provider.invalid-request",
+            "http": 400
+          },
+          {
+            "level": "max",
+            "status": "provider.invalid-request",
+            "http": 400
+          }
+        ]
+      },
+      {
+        "provider": "opencode",
+        "model": "big-pickle",
+        "variants": [],
+        "runs": [
+          {
+            "level": null,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "variants": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "settings": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "timeout"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ],
+        "retest": [
+          {
+            "level": "none",
+            "status": "completed"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "variants": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "settings": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ],
+        "retest": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "completed"
+          },
+          {
+            "level": "max",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "variants": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "settings": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "runs": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          }
+        ],
+        "retest": [
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "provider": "omniai",
+        "model": "gpt-6.3-astra",
+        "variants": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "settings": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "runs": [
+          {
+            "level": "none",
+            "status": "completed"
+          },
+          {
+            "level": "minimal",
+            "status": "completed"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "timeout"
+          }
+        ],
+        "retest": [
+          {
+            "level": "none",
+            "status": "completed"
+          },
+          {
+            "level": "minimal",
+            "status": "completed"
+          },
+          {
+            "level": "low",
+            "status": "completed"
+          },
+          {
+            "level": "medium",
+            "status": "completed"
+          },
+          {
+            "level": "high",
+            "status": "completed"
+          },
+          {
+            "level": "xhigh",
+            "status": "completed"
+          }
+        ]
+      }
+    ],
+    "nativeAt": "2026-12-13T13:10:56.494Z",
+    "customAt": "2026-12-13T13:12:56.128Z",
+    "retestAt": "2026-12-13T13:25:53.855Z",
+    "initialRunVersion": "0.8.0",
+    "defaultRequestErrors": [
+      {
+        "model": "opencode/tidepool-alpha-free",
+        "http": 400
+      },
+      {
+        "model": "opencode-go/longcat-2.5",
+        "http": 400
+      },
+      {
+        "model": "opencode-go/deepseek-v4-pro",
+        "http": 400
+      }
+    ],
+    "retestVersion": "0.8.1",
+    "retestType": "all custom variants"
+  },
+  "codex": {
+    "catalog": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "levels": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "default": "none"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "levels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "low"
+      },
+      {
+        "model": "swe-2-1",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "default": "medium"
+      },
+      {
+        "model": "ccs-omniai-2/gpt-6.3-astra",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "low"
+      }
+    ],
+    "evidence": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "at": 1797168897773,
+        "source": "validated",
+        "levels": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "observations": [
+          {
+            "status": 400,
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          },
+          {
+            "status": 400,
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          }
+        ],
+        "initial": {
+          "source": "http-400",
+          "observations": [
+            {
+              "status": 400,
+              "levels": null
+            },
+            {
+              "status": 400,
+              "levels": null
+            }
+          ]
+        },
+        "catalogCheck": {
+          "efforts": [
+            "medium",
+            "xhigh"
+          ],
+          "source": "validated",
+          "observations": [
+            {
+              "status": 400,
+              "levels": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ]
+            },
+            {
+              "status": 400,
+              "levels": [
+                "none",
+                "low",
+                "high",
+                "max"
+              ]
+            }
+          ]
+        },
+        "nativeLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "at": 1797166034239,
+        "source": "native-catalog",
+        "levels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          },
+          {
+            "status": 200,
+            "levels": null
+          }
+        ],
+        "nativeLevels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "model": "swe-2-1",
+        "at": 1797166039578,
+        "source": "native-catalog",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          },
+          {
+            "status": 200,
+            "levels": null
+          }
+        ],
+        "nativeLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      {
+        "model": "ccs-omniai-2/gpt-6.3-astra",
+        "at": 1797166059792,
+        "source": "error",
+        "levels": null,
+        "observations": [],
+        "nativeLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      }
+    ],
+    "guard": [
+      {
+        "ok": true,
+        "changes": []
+      },
+      {
+        "ok": true,
+        "changes": []
+      }
+    ],
+    "runs": {
+      "at": "2026-12-13T13:25:09.763Z",
+      "rows": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "quota"
+            }
+          ]
+        },
+        {
+          "model": "gpt-6.1-terra",
+          "levels": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "runs": [
+            {
+              "level": "none",
+              "status": "completed"
+            },
+            {
+              "level": "low",
+              "status": "completed"
+            },
+            {
+              "level": "medium",
+              "status": "completed"
+            },
+            {
+              "level": "high",
+              "status": "completed"
+            },
+            {
+              "level": "xhigh",
+              "status": "completed"
+            },
+            {
+              "level": "max",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "model": "swe-2-1",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "turn-failed"
+            },
+            {
+              "level": "medium",
+              "status": "turn-failed"
+            },
+            {
+              "level": "high",
+              "status": "turn-failed"
+            },
+            {
+              "level": "xhigh",
+              "status": "turn-failed"
+            }
+          ]
+        },
+        {
+          "model": "ccs-omniai-2/gpt-6.3-astra",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "timeout"
+            },
+            {
+              "level": "medium",
+              "status": "completed"
+            },
+            {
+              "level": "high",
+              "status": "completed"
+            },
+            {
+              "level": "xhigh",
+              "status": "completed"
+            },
+            {
+              "level": "max",
+              "status": "timeout"
+            }
+          ]
+        }
+      ]
+    },
+    "alternateSnapshot": {
+      "catalog": [
+        {
+          "model": "gpt-reserve",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "model": "gpt-6-luna",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "model": "gpt-5.6-terra",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ]
+        },
+        {
+          "model": "gpt-5.6-luna",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "model": "codex-auto-review",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "guard": "route-mismatch",
+      "runs": [
+        {
+          "model": "gpt-5.6-luna",
+          "level": "low",
+          "status": "insufficient",
+          "http": 400
+        }
+      ]
+    },
+    "retest": [
+      {
+        "model": "swe-2-1",
+        "level": "high",
+        "status": "turn-failed",
+        "indicators": [
+          "unexpected status",
+          "503",
+          "upstream"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "low",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ]
+      },
+      {
+        "model": "ccs-omniai-2/gpt-6.3-astra",
+        "level": "low",
+        "status": "completed"
+      },
+      {
+        "model": "ccs-omniai-2/gpt-6.3-astra",
+        "level": "max",
+        "status": "completed"
+      }
+    ],
+    "remaining": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "medium",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "not supported",
+          "invalid_request"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "high",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "xhigh",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "not supported",
+          "invalid_request"
+        ]
+      }
+    ],
+    "pluginVersion": "0.8.2",
+    "beforeCorrection": {
+      "catalog": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "default": "medium"
+        },
+        {
+          "model": "gpt-6.1-terra",
+          "levels": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "default": "low"
+        },
+        {
+          "model": "swe-2-1",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "default": "medium"
+        },
+        {
+          "model": "ccs-omniai-2/gpt-6.3-astra",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "default": "low"
+        }
+      ],
+      "evidence": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "at": 1797166031713,
+          "source": "native-catalog",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "observations": [
+            {
+              "status": 200,
+              "levels": null
+            },
+            {
+              "status": 200,
+              "levels": null
+            }
+          ]
+        },
+        {
+          "model": "gpt-6.1-terra",
+          "at": 1797166034239,
+          "source": "native-catalog",
+          "levels": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "observations": [
+            {
+              "status": 200,
+              "levels": null
+            },
+            {
+              "status": 200,
+              "levels": null
+            }
+          ]
+        },
+        {
+          "model": "swe-2-1",
+          "at": 1797166039578,
+          "source": "native-catalog",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "observations": [
+            {
+              "status": 200,
+              "levels": null
+            },
+            {
+              "status": 200,
+              "levels": null
+            }
+          ]
+        },
+        {
+          "model": "ccs-omniai-2/gpt-6.3-astra",
+          "at": 1797166059792,
+          "source": "error",
+          "levels": null,
+          "observations": []
+        }
+      ],
+      "guard": [
+        {
+          "ok": true,
+          "changes": []
+        },
+        {
+          "ok": true,
+          "changes": []
+        }
+      ]
+    },
+    "rejectedEntries": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "medium",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "not supported",
+          "invalid_request"
+        ],
+        "valid": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "tags": [
+          "level ",
+          "not supported",
+          "valid levels",
+          "none",
+          "low",
+          "max"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "xhigh",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "not supported",
+          "invalid_request"
+        ],
+        "valid": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "tags": [
+          "level ",
+          "not supported",
+          "valid levels",
+          "none",
+          "low",
+          "max"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "high",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ],
+        "valid": null,
+        "tags": [
+          "insufficient credits"
+        ]
+      }
+    ],
+    "correctedModelRuns": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "none",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ],
+        "valid": null,
+        "tags": [
+          "insufficient credits"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "low",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ],
+        "valid": null,
+        "tags": [
+          "insufficient credits"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "high",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ],
+        "valid": null,
+        "tags": [
+          "insufficient credits"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "level": "max",
+        "status": "turn-failed",
+        "indicators": [
+          "upstream",
+          "400",
+          "insufficient",
+          "invalid_request"
+        ],
+        "valid": null,
+        "tags": [
+          "insufficient credits"
+        ]
+      }
+    ]
+  },
+  "claude": {
+    "status": [
+      {
+        "model": "ccs-claude-newapi--deepseek-v4.1-flash[1m]",
+        "rows": [
+          {
+            "effort": "low",
+            "status": "Current effort level: low",
+            "cost": 0
+          },
+          {
+            "effort": "medium",
+            "status": "Current effort level: medium",
+            "cost": 0
+          },
+          {
+            "effort": "high",
+            "status": "Current effort level: high",
+            "cost": 0
+          },
+          {
+            "effort": "xhigh",
+            "status": "Current effort level: xhigh",
+            "cost": 0
+          },
+          {
+            "effort": "max",
+            "status": "Current effort level: max",
+            "cost": 0
+          },
+          {
+            "effort": "auto",
+            "status": "Effort level: auto (currently high)",
+            "cost": 0
+          }
+        ]
+      },
+      {
+        "model": "ccs-claude-newapi--swe-2-1[1m]",
+        "rows": [
+          {
+            "effort": "low",
+            "status": "Current effort level: low",
+            "cost": 0
+          },
+          {
+            "effort": "medium",
+            "status": "Current effort level: medium",
+            "cost": 0
+          },
+          {
+            "effort": "high",
+            "status": "Current effort level: high",
+            "cost": 0
+          },
+          {
+            "effort": "xhigh",
+            "status": "Current effort level: xhigh",
+            "cost": 0
+          },
+          {
+            "effort": "max",
+            "status": "Current effort level: max",
+            "cost": 0
+          },
+          {
+            "effort": "auto",
+            "status": "Effort level: auto (currently high)",
+            "cost": 0
+          }
+        ]
+      },
+      {
+        "model": "ccs-claude-afoier--gpt-6.3-astra",
+        "rows": [
+          {
+            "effort": "low",
+            "status": "Current effort level: low",
+            "cost": 0
+          },
+          {
+            "effort": "medium",
+            "status": "Current effort level: medium",
+            "cost": 0
+          },
+          {
+            "effort": "high",
+            "status": "Current effort level: high",
+            "cost": 0
+          },
+          {
+            "effort": "xhigh",
+            "status": "Current effort level: xhigh",
+            "cost": 0
+          },
+          {
+            "effort": "max",
+            "status": "Current effort level: max",
+            "cost": 0
+          },
+          {
+            "effort": "auto",
+            "status": "Effort level: auto (currently high)",
+            "cost": 0
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "model": "ccs-claude-newapi--deepseek-v4.1-flash[1m]",
+        "at": 1797166032569,
+        "source": "no-validation",
+        "levels": null,
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          },
+          {
+            "status": 200,
+            "levels": null
+          }
+        ]
+      },
+      {
+        "model": "ccs-claude-newapi--swe-2-1[1m]",
+        "at": 1797166039312,
+        "source": "no-validation",
+        "levels": null,
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          },
+          {
+            "status": 200,
+            "levels": null
+          }
+        ]
+      },
+      {
+        "model": "ccs-claude-afoier--gpt-6.3-astra",
+        "at": 1797166068943,
+        "source": "error",
+        "levels": null,
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          }
+        ]
+      }
+    ],
+    "runs": {
+      "at": "2026-12-13T13:21:53.956Z",
+      "rows": [
+        {
+          "model": "ccs-claude-newapi--deepseek-v4.1-flash[1m]",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "auto"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "completed"
+            },
+            {
+              "level": "medium",
+              "status": "completed"
+            },
+            {
+              "level": "high",
+              "status": "completed"
+            },
+            {
+              "level": "xhigh",
+              "status": "completed"
+            },
+            {
+              "level": "max",
+              "status": "completed"
+            },
+            {
+              "level": "auto",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "model": "ccs-claude-newapi--swe-2-1[1m]",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "auto"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "timeout"
+            },
+            {
+              "level": "medium",
+              "status": "timeout"
+            },
+            {
+              "level": "high",
+              "status": "timeout"
+            },
+            {
+              "level": "xhigh",
+              "status": "timeout"
+            },
+            {
+              "level": "max",
+              "status": "timeout"
+            },
+            {
+              "level": "auto",
+              "status": "timeout"
+            }
+          ]
+        },
+        {
+          "model": "ccs-claude-afoier--gpt-6.3-astra",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "auto"
+          ],
+          "runs": [
+            {
+              "level": "low",
+              "status": "timeout"
+            },
+            {
+              "level": "medium",
+              "status": "timeout"
+            },
+            {
+              "level": "high",
+              "status": "timeout"
+            },
+            {
+              "level": "xhigh",
+              "status": "timeout"
+            },
+            {
+              "level": "max",
+              "status": "timeout"
+            },
+            {
+              "level": "auto",
+              "status": "timeout"
+            }
+          ]
+        }
+      ]
+    },
+    "retest": [
+      {
+        "model": "ccs-claude-afoier--gpt-6.3-astra",
+        "level": "high",
+        "status": "unconfirmed"
+      },
+      {
+        "model": "ccs-claude-newapi--swe-2-1[1m]",
+        "level": "high",
+        "status": "timeout"
+      }
+    ],
+    "hookChecks": {
+      "events": [
+        "SessionStart",
+        "PostModelSwitch"
+      ],
+      "models": 3,
+      "correctModelAndEvidence": 6
+    }
+  },
+  "dsh": {
+    "runtime": [
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "levels": [
+          "off",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "off"
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "levels": [
+          "off",
+          "low",
+          "high",
+          "max"
+        ],
+        "default": "off"
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "levels": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "off"
+      },
+      {
+        "provider": "ag",
+        "model": "deepseek-v4.1-flash",
+        "levels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "off"
+      }
+    ],
+    "localPayloadCapture": [
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ],
+          [
+            "xhigh",
+            "xhigh"
+          ],
+          [
+            "max",
+            "max"
+          ]
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "high",
+            "high"
+          ],
+          [
+            "max",
+            "max"
+          ]
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ]
+        ]
+      },
+      {
+        "provider": "ag",
+        "model": "deepseek-v4.1-flash",
+        "api": "openai-responses",
+        "pairs": [
+          [
+            "off",
+            "none"
+          ],
+          [
+            "minimal",
+            "minimal"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ],
+          [
+            "xhigh",
+            "xhigh"
+          ],
+          [
+            "max",
+            "max"
+          ]
+        ]
+      }
+    ],
+    "earlierPayloadCapture": [
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ],
+          [
+            "xhigh",
+            "xhigh"
+          ],
+          [
+            "max",
+            "max"
+          ]
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ]
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "api": "openai-completions",
+        "pairs": [
+          [
+            "off",
+            "(omitted)"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ]
+        ]
+      },
+      {
+        "provider": "ag",
+        "model": "deepseek-v4.1-flash",
+        "api": "openai-responses",
+        "pairs": [
+          [
+            "off",
+            "none"
+          ],
+          [
+            "minimal",
+            "minimal"
+          ],
+          [
+            "low",
+            "low"
+          ],
+          [
+            "medium",
+            "medium"
+          ],
+          [
+            "high",
+            "high"
+          ],
+          [
+            "xhigh",
+            "xhigh"
+          ],
+          [
+            "max",
+            "max"
+          ]
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "provider": "ts-dpsk",
+        "model": "gpt-6.1-terra",
+        "at": 1797167584769,
+        "source": "validated",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "observations": [
+          {
+            "status": 400,
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          },
+          {
+            "status": 400,
+            "levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "effort": "low",
+            "status": 200,
+            "outcome": "reply"
+          }
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "deepseek-v4.1-flash",
+        "at": 1797167575100,
+        "source": "validated",
+        "levels": [
+          "none",
+          "low",
+          "high",
+          "max"
+        ],
+        "observations": [
+          {
+            "status": 400,
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          },
+          {
+            "status": 400,
+            "levels": [
+              "none",
+              "low",
+              "high",
+              "max"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "effort": "low",
+            "status": 200,
+            "outcome": "reply"
+          }
+        ]
+      },
+      {
+        "provider": "ts-dpsk",
+        "model": "swe-2-1",
+        "at": 1797167594453,
+        "source": "no-validation",
+        "levels": null,
+        "observations": [
+          {
+            "status": 200,
+            "levels": null
+          },
+          {
+            "status": 200,
+            "levels": null
+          }
+        ]
+      },
+      {
+        "provider": "ag",
+        "model": "deepseek-v4.1-flash",
+        "at": 1797166184786,
+        "source": "candidate-tested",
+        "levels": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "observations": [
+          {
+            "status": 400,
+            "levels": null
+          },
+          {
+            "status": 400,
+            "levels": null
+          }
+        ],
+        "checks": [
+          {
+            "effort": null,
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "none",
+            "status": 200,
+            "outcome": "completed"
+          },
+          {
+            "effort": "minimal",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "low",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "medium",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "high",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "xhigh",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "max",
+            "status": 200,
+            "outcome": "incomplete"
+          },
+          {
+            "effort": "effort-discovery-invalid-final",
+            "status": 400,
+            "outcome": "rejected"
+          }
+        ]
+      }
+    ]
+  }
+}
