@@ -47,6 +47,7 @@ model_catalog_json = 'C:\Users\<you>\.codex\model-catalogs\efforts.json'
 ## 规则
 
 - `(unknown)` 的模型不要写 catalog，保留原值。
+- 如实际会话拒绝目录项而常规探测没有给出列表，可在对应 provider 的 `catalogChecks` 中按精确 slug 指定两个有问题的目录值，再用 `--model` 复核。最多追加两次真实请求。只有两次拒绝都明确列出相同的替代范围时才会采用。
 - 不要把 Chat Completions 或其他代理的回显自动视为 Responses 路由的确证。
 - 不要删 `off`/`minimal` 之类没探测到的档位之外的内容；只替换 `supported_reasoning_levels` 和必要的 `default_reasoning_level`。
 - catalog 是整体替换文件：务必从当前生效的 catalog 复制后再改（脚本已经这么做）。

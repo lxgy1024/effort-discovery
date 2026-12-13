@@ -99,6 +99,25 @@ export function resolveSecret(value) {
 
 export const probeOpenAI = ({ model, ...input }) => probeEffort({ ...input, modelID: model, api: "responses" })
 
+// Some proxies normalize unknown strings but explicitly reject named catalog
+// entries. Only test a configured pair on this exact Responses route and slug.
+export async function probeCatalogEntry(input, nativeLevels, pair) {
+  const initial = await probeOpenAI(input)
+  if (!Array.isArray(pair) || pair.length !== 2 || new Set(pair).size !== 2 ||
+      !pair.every(value => validEffort(value) && nativeLevels?.includes(value))) return initial
+  if (initial.source !== "no-validation" && !(["http-400", "http-422"].includes(initial.source) &&
+      initial.observations.every(o => [400, 422].includes(o.status)))) return initial
+
+  const checked = await probeOpenAI({ ...input, sentinels: pair })
+  const catalogCheck = { efforts: pair, source: checked.source, observations: checked.observations }
+  if (checked.source === "no-validation") return { ...initial, catalogCheck }
+  const audit = { initial: { source: initial.source, observations: initial.observations }, catalogCheck }
+  if (checked.source === "validated" && pair.some(value => checked.levels.includes(value))) {
+    return { ...checked, ...audit, levels: null, source: "inconsistent" }
+  }
+  return { ...checked, ...audit }
+}
+
 /** 网关如果直接提供 Codex 原生 catalog（含 supported_reasoning_levels），优先用它 */
 export async function nativeCatalog({ baseURL, apiKey, headers = {}, timeoutMs = 15_000 }) {
   try {

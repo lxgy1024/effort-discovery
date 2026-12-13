@@ -5,7 +5,7 @@ import {
   cachePath,
   loadConfig,
   nativeCatalog,
-  probeOpenAI,
+  probeCatalogEntry,
   readJson,
   resolveSecret,
   writeJson,
@@ -30,7 +30,7 @@ const HELP = `用法: node probe.mjs [--provider <id>] [--model <slug> ...] [--n
 
 1) 获取网关原生 catalog（GET {baseURL}/models 里的 supported_reasoning_levels）；
 2) 对每个模型探测 Responses 的非法 reasoning.effort（两次极小请求）；
-   一致回显优先，原生 catalog 兜底；冲突结果保持未知。
+   一致回显优先，原生 catalog 兜底。可在 provider.catalogChecks 中为精确 slug 指定两个待复核的目录档位。
 provider 来自 ${"~/.config/effort-discovery.json"}，默认匹配当前 Codex 的 base_url。
 结果写入 ${cachePath()}。
 `
@@ -77,10 +77,10 @@ const previousModels =
 
 for (const model of models) {
   const nativeLevels = native?.[model] ?? null
-  const probed = await probeOpenAI({ baseURL, apiKey, model, headers })
+  const probed = await probeCatalogEntry({ baseURL, apiKey, model, headers }, nativeLevels, entry.catalogChecks?.[model])
   const validated = probed.source === "validated" && Array.isArray(probed.levels) && probed.levels.length > 0
 
-  // 上游错误回显优先（它反映实际接受的 effort），原生 catalog 兜底
+  // 优先使用当前路由的明确声明，原生 catalog 仅提供元数据。
   const levels = validated
     ? probed.levels.filter(validEffort)
     : nativeLevels && probed.source === "no-validation" ? nativeLevels.filter(validEffort) : null
