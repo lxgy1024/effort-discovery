@@ -27,7 +27,7 @@ Claude Code 2.1.x 里 effort 是 `low / medium / high / xhigh / max`（客户端
 }
 ```
 
-没配置也能用：插件会退回读 `~/.claude/settings.json` 的 `env.ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` 和 `modelPicker.options` 里的模型别名。
+没有共享 provider 时会读取 `~/.claude/settings.json` 的 `env.ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` 和 `modelPicker.options` 里的模型别名。地址和凭据匹配时，默认把当前选择器里的模型加入探测。指定 `--model` 时只刷新选中项，同一路由其他条目保留原日期。
 
 ## 网关别名映射（重要）
 

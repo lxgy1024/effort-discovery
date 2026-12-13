@@ -144,8 +144,9 @@ export function patchCatalog(catalog, cacheModels, now = Date.now()) {
     const before = (model.supported_reasoning_levels ?? []).map((item) =>
       typeof item === "string" ? item : item.effort,
     )
-    if (before.join(",") === desired.join(",")) continue
-    model.supported_reasoning_levels = desired.map((effort) => ({ effort, description: effort }))
+    if (before.join(",") === desired.join(",") && desired.includes(model.default_reasoning_level)) continue
+    const existing = new Map((model.supported_reasoning_levels ?? []).filter(item => item?.effort).map(item => [item.effort, item]))
+    model.supported_reasoning_levels = desired.map(effort => existing.get(effort) ?? { effort, description: effort })
     if (!desired.includes(model.default_reasoning_level)) {
       model.default_reasoning_level = desired.includes("medium") ? "medium" : desired[0]
     }

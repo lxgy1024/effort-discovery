@@ -61,7 +61,12 @@ export default Plugin.define({
           (freshEvidence(info, Date.now(), ttlMs) && info.route === routeKey(route) ? info.levels : undefined)
         if (!levels?.length) continue
         editor.update(model.providerID, model.id, draft => {
-          draft.variants = levels.map((id: string) => ({ id, settings: { reasoningEffort: id } })) as typeof draft.variants
+          const existing = new Map(draft.variants?.map(variant => [String(variant.id), variant]))
+          const field = route.api === "anthropic" ? "effort" : "reasoningEffort"
+          draft.variants = levels.map((id: string) => {
+            const variant = existing.get(id)
+            return { ...variant, id, settings: { ...variant?.settings, [field]: id } }
+          }) as typeof draft.variants
         })
       }
     })
@@ -73,7 +78,7 @@ export default Plugin.define({
         const route = routeFor(provider)
         if (!route.baseURL) continue
         // Official catalogs already describe the native providers.
-        if (/(^|\.)opencode\.ai$/.test(new URL(route.baseURL).hostname)) continue
+        if (!URL.canParse(route.baseURL) || /(^|\.)opencode\.ai$/.test(new URL(route.baseURL).hostname)) continue
         for (const model of models.filter(item => item.providerID === provider.id)) {
           if (stopped) return
           const modelID = String((model as any).modelID ?? model.id)
@@ -101,8 +106,7 @@ export default Plugin.define({
         after = page.next
       } while (after && !stopped)
       if (stopped) return
-      await ctx.model.reload()
-      await refresh()
+      try { await ctx.model.reload(); await refresh() } catch { log("initial refresh failed") }
       if (stopped) return
       let busy = false
       timer = setInterval(async () => {

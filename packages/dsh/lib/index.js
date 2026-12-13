@@ -50,11 +50,11 @@ function readCache() {
 
 /**
  * 把探测结果映射成 dsh 的 reasoningEfforts：
- * - 保留原有的 `off`（值是 null 表示“不发送 reasoning_effort”）
+ * - Responses 的 off 默认发送 none，Chat 的 off:null 省略字段
  * - 只映射宿主可表示的声明档位；一条都没有时保留宿主配置
  * - 原有键名视为“线上拼写”，沿用它的值
  */
-export function narrowEfforts(model, levels) {
+export function narrowEfforts(model, levels, api = "openai") {
   if (!Array.isArray(levels) || levels.length === 0) return undefined
   const current = model?.reasoningEfforts
   // current === false 往往只是 YAML 里没配/手写了“不推理”，不是上游证据。
@@ -63,13 +63,16 @@ export function narrowEfforts(model, levels) {
   const next = {}
   const accepted = new Set(levels)
 
-  // 保留作者声明的 off（null = 不发送 reasoning_effort）
-  if ("off" in declared) next.off = declared.off
+  if (api === "responses") {
+    if (accepted.has("none")) next.off = "none"
+    else if (accepted.has(declared.off)) next.off = declared.off
+  } else if ("off" in declared) {
+    if (declared.off === null || accepted.has(declared.off)) next.off = declared.off
+  }
 
   for (const level of LEVELS) {
-    if (!accepted.has(level)) continue
-    // 已有声明沿用作者写的线上拼写，否则用档位名本身
-    next[level] = Object.hasOwn(declared, level) ? declared[level] : level
+    if (accepted.has(declared[level])) next[level] = declared[level]
+    else if (accepted.has(level)) next[level] = level
   }
 
   return Object.keys(next).filter((level) => level !== "off").length > 0 ? next : undefined
@@ -99,7 +102,8 @@ export function transformProviders(raw, cache, ttlMs = DEFAULT_TTL_MS, now = Dat
       if (!model || typeof model.id !== "string") return model
       const info = cache?.models?.[model.id]
       if (!freshEvidence(info, now, ttlMs)) return model
-      const reasoningEfforts = narrowEfforts(model, info.levels)
+      if (info.route && info.route !== cache.route || info.api && info.api !== cache.api) return model
+      const reasoningEfforts = narrowEfforts(model, info.levels, cache.api)
       if (reasoningEfforts === undefined) return model
       changed = true
       return { ...model, reasoningEfforts }
@@ -138,7 +142,7 @@ export default {
               return { content: `no probe cache at ${cachePath()} — run: node scripts/probe.mjs` }
             }
             const lines = Object.values(cache.providers ?? { current: cache }).flatMap(item => Object.entries(item.models ?? {}).map(
-              ([model, info]) => `${item.provider}/${model}: ${freshEvidence(info) ? info.levels.join(", ") : "unknown"} (${info.source})`,
+              ([model, info]) => `${item.provider}/${model}: ${freshEvidence(info, Date.now(), valueOf(config?.ttlMs, DEFAULT_TTL_MS)) ? info.levels.join(", ") : "unknown"} (${info.source})`,
             ))
             return { content: `probe cache (${new Date(cache.at).toISOString()}):\n${lines.join("\n")}` }
           },

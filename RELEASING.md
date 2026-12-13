@@ -4,7 +4,7 @@
 
 1. 校验每个 `packages/*/package.json` 的版本（等于 tag 的才发布）；
 2. 对尚未发布的包执行 `npm publish --provenance --access public`；
-3. 等待 registry 可见（重试，超时只告警）；
+3. 检查每个 tarball 可下载，超时停止发布流程。
 4. 用同一个 tag 创建 GitHub Release。
 
 ## 一次性配置：npm Trusted Publishing（每个包一次）
@@ -38,7 +38,7 @@ npm 的 trusted publisher 是**按包**配置的，以下每个包都要在 npmj
 CI 只发布 `package.json` 版本**等于 tag 去掉 `v`** 的包；其它包自动跳过。因此各包可以独立演进版本，不要求 lockstep。当前 npm latest：
 
 ```
-core 0.7.2 | opencode 0.7.2 | claude-code 0.7.2 | codex 0.7.2 | dsh 0.7.2 | antigravity 0.7.2
+core 0.8.0 | opencode 0.8.0 | claude-code 0.8.0 | codex 0.8.0 | dsh 0.8.0 | antigravity 0.8.0
 ```
 
 `0.5.2` 已发布五个包；Antigravity 的 `0.5.2` 被 npm 暂存，改用 `0.5.3` 重发。发布前先运行 `npm test` 和 `npm pack --dry-run --workspaces`，检查版本与变更。

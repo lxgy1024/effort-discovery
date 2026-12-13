@@ -38,7 +38,7 @@ export function claudeGateway() {
 }
 export function probeMatchesGateway(cache) {
   const entry = loadConfig().providers?.[cache?.provider]
-  if (entry && entry.api !== "anthropic" || !entry && cache?.provider !== "claude-proxy") return false
+  if (entry && ![undefined, "anthropic", "anthropic-messages"].includes(entry.api) || !entry && cache?.provider !== "claude-proxy") return false
   const input = entry ? { baseURL: normalizeBaseURL(entry.baseURL ?? entry.url), apiKey: resolveSecret(entry.apiKey), headers: entry.headers } : { ...claudeGateway(), baseURL: normalizeBaseURL(claudeGateway().baseURL) }
   const active = claudeGateway()
   return cache?.route === routeKey({ ...input, api: "anthropic" }) &&

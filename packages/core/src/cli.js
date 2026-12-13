@@ -16,7 +16,7 @@ import { routeKey, mergeEvidence, protocol } from "./probe.js"
 const HELP = `effort-discovery — 探测模型真正支持的 reasoning effort 档位
 
 用法:
-  effort-discovery probe --provider <id> [--model <id> ...] [--json]
+  effort-discovery probe --provider <id> [--model <id> ...] [--verify-candidates] [--json]
   effort-discovery get   --provider <id> --model <id> [--json]
   effort-discovery check --provider <id> --model <id> --level <lvl>
   effort-discovery providers [--json]
@@ -81,6 +81,7 @@ async function resolveProvider(args) {
     headers: entry.headers ?? {},
     models: Array.isArray(entry.models) ? entry.models : [],
     api: protocol(args.api ?? entry.api),
+    verifyCandidates: args["verify-candidates"] === true || entry.verifyCandidates === true,
   }
 }
 
@@ -92,11 +93,13 @@ function runProbe(provider, modelID) {
     modelID,
     headers: provider.headers,
     api: provider.api,
+    verifyCandidates: provider.verifyCandidates,
   })
 }
 
 function cacheMatches(result, provider) {
-  return result?.evidenceVersion === 3 && result.route === routeKey(provider) && Number.isFinite(result.at) &&
+  return result?.evidenceVersion === 3 && (provider.verifyCandidates || result.source !== "candidate-tested") &&
+    result.route === routeKey(provider) && Number.isFinite(result.at) &&
     result.at <= Date.now() && Date.now() - result.at < DEFAULT_TTL_MS
 }
 
@@ -176,7 +179,6 @@ async function main() {
       return 2
     }
 
-    const catalog = command === "get" ? await loadCatalog().catch(() => undefined) : undefined
     const output = {}
     const rows = []
 
@@ -194,7 +196,6 @@ async function main() {
 
       const levels = resolveLevels({
         probe: result,
-        catalog,
         providerID: provider.id,
         modelID,
       })
@@ -228,16 +229,9 @@ async function main() {
       if (result.source !== "error") await cache.set(provider.id, modelID, result)
     }
 
-    const levels =
-      resolveLevels({ probe: result, providerID: provider.id, modelID }) ??
-      resolveLevels({
-        probe: result,
-        catalog: await loadCatalog().catch(() => undefined),
-        providerID: provider.id,
-        modelID,
-      })
+    const levels = resolveLevels({ probe: result })
 
-    if (!levels) {
+    if (!levels || result.source === "candidate-tested" && !result.checks?.some(check => check.effort === level)) {
       process.stderr.write(`unknown: ${provider.id}/${modelID} (${result.source})\n`)
       return 3
     }

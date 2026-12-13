@@ -1,13 +1,14 @@
 export type ProbeResult = {
-  /** 上游声明的合法档位；null 表示上游不校验、无法确定 */
+  /** 路由声明或已测候选值。null 表示无法确定 */
   levels: string[] | null
-  /** validated | no-validation | http-<status> | error */
+  /** validated | candidate-tested | inconclusive | schema-enum | inconsistent | no-validation | http-<status> | error */
   source: string
   at: number
   evidenceVersion?: number
   api?: "openai" | "responses" | "anthropic"
   route?: string
   observations?: Array<{ status: number; levels: string[] | null; schemaOnly?: boolean }>
+  checks?: Array<{ effort: string | null; status: number; outcome: "completed" | "incomplete" | "rejected" | "unknown" }>
   historical?: { levels: string[]; source: string; at: number }
 }
 
@@ -38,6 +39,8 @@ export function probeEffort(input: {
   headers?: Record<string, string>
   timeoutMs?: number
   sentinels?: string[]
+  verifyCandidates?: boolean
+  candidateLevels?: string[]
 }): Promise<ProbeResult>
 
 export const ANTHROPIC_EFFORT_BETA: string
@@ -49,7 +52,7 @@ export function probeAnthropicEffort(input: {
   modelID: string
   headers?: Record<string, string>
   timeoutMs?: number
-  ladder?: string[]
+  sentinels?: string[]
 }): Promise<ProbeResult>
 export function buildCatalog(json: unknown): Omit<CatalogMap, "at">
 export function catalogLevels(

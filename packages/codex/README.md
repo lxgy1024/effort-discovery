@@ -1,6 +1,6 @@
 # @tscgoods/codex-effort-discovery
 
-Codex 插件：探测实际 Responses 路由，按精确 model slug 修补 `model_catalog_json` 的 `supported_reasoning_levels`。针对 Codex 0.177.3，保留 `none/ultra/persistent` 和模型声明的自定义字符串档位。
+Codex 插件探测实际 Responses 路由，按精确 model slug 修补 `model_catalog_json` 的 `supported_reasoning_levels`。针对 Codex 0.177.4，保留 `none/ultra/persistent`、模型声明的自定义字符串档位和既有档位描述。指定 `--model` 仅探测所选模型，并保留同一路由其他条目的原日期。
 
 ```powershell
 codex plugin marketplace add <repository>

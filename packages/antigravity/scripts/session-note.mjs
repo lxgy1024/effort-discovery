@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs"
-import { cacheMatchesProvider, cachePath, evidenceFor, matchingModel, readJson } from "./lib.mjs"
+import { hookModels, evidenceFor, matchingModel } from "./lib.mjs"
 
 let input = {}
 try {
@@ -8,12 +8,9 @@ try {
   if (raw.trim()) input = JSON.parse(raw)
 } catch {}
 
-const cache = readJson(cachePath())
-if (!cache?.models) process.exit(0)
-if (!cacheMatchesProvider(cache)) process.exit(0)
-
 const modelName = input?.modelName ?? ""
-const entries = Object.entries(cache.models)
+const entries = Object.entries(hookModels())
+if (!entries.length) process.exit(0)
 const current = matchingModel(entries, modelName)
 
 const describe = ([model, info]) => {
@@ -28,9 +25,8 @@ const lines = current
   ? [`当前模型 ${modelName} → ${describe(current)}`, `其他: ${entries.filter(([m]) => m !== current[0]).map(describe).join("; ") || "无"}`]
   : entries.map(describe)
 
-const age = Math.round((Date.now() - (cache.at ?? Date.now())) / 60000)
 const message =
-  `effort-discovery：档位证据（${age} 分钟前）\n${lines.join("\n")}\n` +
+  `effort-discovery 档位证据\n${lines.join("\n")}\n` +
   `网关与 agy 可能走不同路由；交集仅供对照，并不证明请求生效。需要刷新请运行探测技能。`
 
 process.stdout.write(

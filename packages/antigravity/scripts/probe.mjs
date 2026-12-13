@@ -4,6 +4,7 @@ import {
   agyModels,
   agySettingsPath,
   cachePath,
+  hostCachePath,
   loadConfig,
   evidenceFor,
   probeOpenAI,
@@ -11,7 +12,7 @@ import {
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
-import { mergeEvidence, routeKey } from "./shared.mjs"
+import { mergeEvidence, routeKey, saveProbe } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -28,11 +29,12 @@ function parse(argv) {
   return args
 }
 
-const HELP = `用法: node probe.mjs [--provider <id>] [--model <id> ...] [--agy] [--json]
+const HELP = `用法: node probe.mjs [--provider <id>] [--model <id> ...] [--agy | --host-only] [--json]
 
 --provider 默认取 ${"~/.config/effort-discovery.json"} 里第一个 openai provider，
 也可以用 --provider 指定；网关地址/密钥/模型列表都来自该 provider。
---agy 额外调用 agy 自己的 "\${/effort}" 命令，交叉验证 agy 认为可用的档位。
+--agy 额外调用 agy 的 /effort 命令。
+--host-only 仅查询 agy 账号模型和档位，独立写入 ${hostCachePath()}。
 输出写入 ${cachePath()}。
 `
 
@@ -45,9 +47,10 @@ if (args.help) {
 const config = loadConfig()
 if (args.hostOnly) {
   const models = args.models.length ? args.models : agyModels()
+  if (!models.length) { console.error("agy returned no models"); process.exit(1) }
   const result = { at: Date.now(), provider: "agy-native", models: {} }
   for (const model of models) result.models[model] = { levels: null, source: "host-only", at: Date.now(), agyAvailable: agyAvailable(model) ?? null, agyAt: Date.now() }
-  writeJson(cachePath(), result)
+  saveProbe(hostCachePath(), result, args.models.length > 0, readJson, writeJson)
   console.log(JSON.stringify(result, null, 2))
   process.exit(0)
 }
@@ -87,6 +90,8 @@ if (models.length === 0) {
 }
 
 const previousCache = readJson(cachePath())
+const previousHost = readJson(hostCachePath()) ?? (previousCache?.provider === "agy-native" ? previousCache : undefined)
+if (previousCache?.provider === "agy-native" && previousHost === previousCache) writeJson(hostCachePath(), previousHost)
 const route = routeKey({ ...entry, baseURL: entry.baseURL ?? entry.url, apiKey: resolveSecret(entry.apiKey) })
 const result = {
   at: Date.now(),
@@ -105,16 +110,17 @@ for (const model of models) {
   })
   const agy = args.agy ? agyAvailable(model) : undefined
 
-  // 无新证据时保留既有 validated 结果——网关可能暂时放行非法值。
+  // 无新证据时只保留带原日期的历史声明。
   const previousInfo = previousCache?.models?.[model]
   const effectiveProbed = mergeEvidence(probed, previousInfo, previousCache?.route === route)
 
-  const observations = evidenceFor({ ...effectiveProbed, agyAvailable: agy ?? null, agyAt: Date.now() })
+  const host = args.agy ? { agyAvailable: agy ?? null, agyAt: Date.now() } : previousHost?.models?.[model]
+  const observations = evidenceFor({ ...effectiveProbed, agyAvailable: host?.agyAvailable, agyAt: host?.agyAt })
 
   result.models[model] = {
     ...effectiveProbed,
-    agyAvailable: agy ?? null,
-    agyAt: agy ? Date.now() : null,
+    agyAvailable: observations.agy,
+    agyAt: host?.agyAt ?? null,
     authority: observations.intersection !== null ? "intersection" : observations.gateway !== null ? "gateway" : observations.agy !== null ? "agy" : null,
     // This comparison is meaningful only if the user confirms the two observations use the same route.
     effective: observations.intersection,
@@ -122,7 +128,11 @@ for (const model of models) {
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 
-writeJson(cachePath(), result)
+saveProbe(cachePath(), result, args.models.length > 0, readJson, writeJson)
+if (args.agy) {
+  const hostModels = Object.fromEntries(Object.entries(result.models).map(([id, info]) => [id, { agyAt: info.agyAt, agyAvailable: info.agyAvailable }]))
+  saveProbe(hostCachePath(), { at: Date.now(), provider: "agy-native", models: hostModels }, true, readJson, writeJson)
+}
 
 if (args.json) {
   process.stdout.write(JSON.stringify(result, null, 2) + "\n")

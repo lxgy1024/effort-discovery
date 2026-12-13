@@ -8,7 +8,7 @@ agy plugin install ./packages/antigravity
 node scripts/probe.mjs --host-only --json
 ```
 
-`--host-only` 枚举 `agy models`，逐项查询 `/effort`，适用于账号登录模式，不需要共享网关配置。agy 1.5.29 的 CLI 枚举包含 `none/low/medium/high/xhigh/max`，每个模型的实际子集由宿主元数据决定。
+`--host-only` 枚举 `agy models`，逐项查询 `/effort`，适用于账号登录模式，不需要共享网关配置。agy 1.5.30 每个模型的可选项由当前账号目录决定。结果独立写入 `~/.cache/effort-discovery/antigravity-host.json`。宿主与网关缓存按精确模型名对照。
 
 如需检查 OpenAI 兼容网关：`node scripts/probe.mjs --provider my-provider --agy --json`。共享配置在 `~/.config/effort-discovery.json`，缓存在 `~/.cache/effort-discovery/antigravity.json`。`--agy` 同时查询宿主，但两者可能使用不同路由；交集仅供对照。
 

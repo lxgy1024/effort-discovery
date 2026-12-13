@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 
 export const EVIDENCE_VERSION = 3
 export const PROBE_SENTINELS = ["effort-discovery-invalid-a", "effort-discovery-invalid-b"]
+export const KNOWN_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
 export const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000
 
 export function normalizeBaseURL(value) {
@@ -49,7 +50,7 @@ export function pickLevels(candidates) {
 }
 
 export function freshEvidence(info, now = Date.now(), ttlMs = DEFAULT_TTL_MS) {
-  return info?.evidenceVersion === EVIDENCE_VERSION && ["validated", "native-catalog"].includes(info.source) &&
+  return info?.evidenceVersion === EVIDENCE_VERSION && ["validated", "native-catalog", "candidate-tested"].includes(info.source) &&
     Array.isArray(info.levels) && info.levels.length > 0 && Number.isFinite(info.at) && info.at <= now && now - info.at < ttlMs
 }
 
@@ -60,7 +61,45 @@ export function mergeEvidence(current, previous, sameRoute) {
   return history?.levels?.length ? { ...current, historical: { levels: history.levels, source: history.source, at: history.at } } : current
 }
 
-export async function probeEffort({ baseURL, apiKey, modelID, api = "openai", headers = {}, timeoutMs = 20_000, sentinels = PROBE_SENTINELS }) {
+// Partial refreshes keep siblings with their own dates, only on the same route.
+export function saveProbe(file, result, partial, read, write) {
+  const previous = partial && read(file)
+  const same = previous?.provider === result.provider && previous?.route === result.route
+  write(file, same ? { ...result, models: { ...previous.models, ...result.models } } : result)
+}
+
+function rejectedControl(status, text, value) {
+  if (![400, 422].includes(status)) return false
+  if (/reasoning[._]effort/i.test(text) && text.includes(value)) return true
+  try {
+    const error = JSON.parse(text)?.error
+    return error?.type === "invalid_request_error" && /^upstream rejected the request as invalid\b/i.test(error.message)
+  } catch { return false }
+}
+
+async function checkCandidates(request, names) {
+  const checks = []
+  const accepted = []
+  for (const effort of [null, ...names]) {
+    const response = await request(effort)
+    const json = await response.json().catch(() => null)
+    const ok = response.ok && !json?.error && Array.isArray(json?.output) &&
+      (json.status === "completed" || (json.status === "incomplete" && ["max_output_tokens", "length"].includes(json.incomplete_details?.reason)))
+    const rejected = [400, 422].includes(response.status) && /reasoning[._]effort/i.test(json?.error?.message ?? "")
+    checks.push({ effort, status: response.status, outcome: ok ? json.status : rejected ? "rejected" : "unknown" })
+    if (!ok && (!effort || !rejected)) return { checks, levels: null }
+    if (ok && effort) accepted.push(effort)
+  }
+  // Some proxies redact the field in invalid_request_error. Check again after
+  // the successful requests so a recovering outage cannot look like validation.
+  const control = "effort-discovery-invalid-final"
+  const last = await request(control)
+  const rejected = rejectedControl(last.status, await last.text(), control)
+  checks.push({ effort: control, status: last.status, outcome: rejected ? "rejected" : "unknown" })
+  return { checks, levels: rejected && accepted.length ? accepted : null }
+}
+
+export async function probeEffort({ baseURL, apiKey, modelID, api = "openai", headers = {}, timeoutMs = 20_000, sentinels = PROBE_SENTINELS, verifyCandidates = false, candidateLevels = KNOWN_EFFORTS }) {
   const wire = protocol(api)
   const route = routeKey({ baseURL, api: wire, apiKey, headers })
   const finish = (source, levels = null, observations = []) => ({ levels, source, at: Date.now(), evidenceVersion: EVIDENCE_VERSION, api: wire, route, observations })
@@ -68,22 +107,30 @@ export async function probeEffort({ baseURL, apiKey, modelID, api = "openai", he
   if (!base) return finish("error")
   const observations = []
   const candidates = []
-  for (const sentinel of sentinels) {
+  const request = sentinel => {
     const body = wire === "responses"
-      ? { model: modelID, input: "ping", max_output_tokens: 16, stream: false, reasoning: { effort: sentinel } }
+      ? { model: modelID, input: "ping", max_output_tokens: 16, stream: false, ...(sentinel === null ? {} : { reasoning: { effort: sentinel } }) }
       : wire === "anthropic"
         ? { model: modelID, messages: [{ role: "user", content: "ping" }], max_tokens: 16, output_config: { effort: sentinel } }
         : { model: modelID, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false, reasoning_effort: sentinel }
     const endpoint = wire === "responses" ? `${base}/responses` : wire === "anthropic" ? `${base.replace(/\/v1$/, "")}/v1/messages` : `${base}/chat/completions`
+    return fetch(endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+        ...(wire === "anthropic" ? { "anthropic-version": "2023-06-01", ...(apiKey ? { "x-api-key": apiKey } : {}) } : {}), ...headers },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
+    })
+  }
+  const controls = [...new Set(sentinels)]
+  if (controls.length < 2) return finish("error")
+  let effortRejections = 0
+  for (const sentinel of controls) {
     try {
-      const response = await fetch(endpoint, {
-        method: "POST", headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-          ...(wire === "anthropic" ? { "anthropic-version": "2023-06-01", ...(apiKey ? { "x-api-key": apiKey } : {}) } : {}), ...headers },
-        body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
-      })
+      const response = await request(sentinel)
       const text = await response.text()
-      const schemaOnly = /deserialize|unknown variant|enum value|enumeration/i.test(text)
-      const levels = [400, 422].includes(response.status) && /effort|valid levels/i.test(text) ? parseLevels(text) : null
+      const invalid = [400, 422].includes(response.status)
+      const schemaOnly = invalid && /deserialize|unknown variant|enum value|enumeration/i.test(text)
+      const levels = invalid && /effort|valid levels/i.test(text) ? parseLevels(text) : null
+      if (rejectedControl(response.status, text, sentinel)) effortRejections++
       observations.push({ status: response.status, levels, ...(schemaOnly ? { schemaOnly: true } : {}) })
       if (levels) candidates.push(levels)
       if ([401, 403, 429].includes(response.status)) return finish(`http-${response.status}`, null, observations)
@@ -93,6 +140,12 @@ export async function probeEffort({ baseURL, apiKey, modelID, api = "openai", he
   const levels = observations.length === candidates.length ? pickLevels(candidates) : null
   if (levels) return finish("validated", levels, observations)
   if (candidates.length) return finish("inconsistent", null, observations)
+  if (verifyCandidates === true && wire === "responses" && effortRejections === controls.length) {
+    try {
+      const tested = await checkCandidates(request, KNOWN_EFFORTS.filter(level => candidateLevels.includes(level)))
+      return { ...finish(tested.levels ? "candidate-tested" : "inconclusive", tested.levels, observations), checks: tested.checks }
+    } catch { return finish("error", null, observations) }
+  }
   if (observations.every(o => o.status >= 200 && o.status < 300)) return finish("no-validation", null, observations)
   if (observations.some(o => o.status >= 200 && o.status < 300)) return finish("inconsistent", null, observations)
   return finish(`http-${observations.at(-1)?.status ?? "unknown"}`, null, observations)

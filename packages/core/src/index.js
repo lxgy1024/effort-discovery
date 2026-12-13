@@ -3,12 +3,11 @@ import { readFile, writeFile, mkdir } from "node:fs/promises"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { probeEffort, freshEvidence } from "./probe.js"
-export { probeEffort, parseLevels, pickLevels, normalizeBaseURL, PROBE_SENTINELS, DEFAULT_TTL_MS } from "./probe.js"
+export { probeEffort, parseLevels, pickLevels, normalizeBaseURL, PROBE_SENTINELS, DEFAULT_TTL_MS, KNOWN_EFFORTS } from "./probe.js"
 export const PROBE_SENTINEL = "effort-discovery-invalid-a"
 export const CATALOG_TTL_MS = 24 * 60 * 60 * 1000
 export const MODELSDEV_URL = "https://models.dev/api.json"
 export const PROBE_TIMEOUT_MS = 20_000
-export const KNOWN_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
 export const ANTHROPIC_EFFORT_BETA = "effort-2025-11-24"
 export const ANTHROPIC_EFFORT_LADDER = ["max", "xhigh", "high", "medium", "low"]
 export const probeAnthropicEffort = input => probeEffort({ ...input, api: "anthropic" })

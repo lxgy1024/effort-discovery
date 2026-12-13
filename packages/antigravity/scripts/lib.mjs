@@ -18,6 +18,18 @@ export function cacheMatchesProvider(cache) {
 }
 export function configPath() { return process.env.EFFORT_DISCOVERY_CONFIG ?? join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "effort-discovery.json") }
 export function cachePath() { return join(process.env.EFFORT_DISCOVERY_HOME ?? join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "effort-discovery"), "antigravity.json") }
+export function hostCachePath() { return join(dirname(cachePath()), "antigravity-host.json") }
+export function hookModels() {
+  const current = readJson(cachePath())
+  const gateway = current?.provider && current.provider !== "agy-native" && cacheMatchesProvider(current) ? current.models : {}
+  const host = readJson(hostCachePath()) ?? (current?.provider === "agy-native" ? current : undefined)
+  const models = { ...gateway }
+  for (const [model, info] of Object.entries(host?.models ?? {})) {
+    if ((models[model]?.agyAt ?? 0) > info.agyAt) continue
+    models[model] = { ...models[model], agyAvailable: info.agyAvailable, agyAt: info.agyAt }
+  }
+  return models
+}
 export function agySettingsPath() { return join(process.env.GEMINI_CLI_HOME ?? join(homedir(), ".gemini"), "antigravity-cli", "settings.json") }
 export function readJson(path) { try { return JSON.parse(readFileSync(path, "utf8")) } catch { return undefined } }
 export function writeJson(path, value) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(value, null, 2) + "\n") }

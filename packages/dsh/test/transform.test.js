@@ -50,6 +50,23 @@ test("dsh rejects stale, missing, future and nonvalidated evidence", () => {
   }
 })
 
+test("dsh RC maps tested Responses none to off and rejects unsupported wire aliases", () => {
+  const input = raw()
+  const provider = input.providers.one
+  provider.api = "openai-responses"
+  provider.models[0].reasoningEfforts = { off: null, high: "unsupported", medium: "balanced" }
+  const data = { ...cache(), api: "responses", route: routeKey(provider) }
+  const info = data.models.shared
+  info.source = "candidate-tested"
+  info.levels = ["none", "minimal", "high", "balanced", "max"]
+  const menu = () => transformProviders(input, data, 1000, now).providers.one.models[0].reasoningEfforts
+  assert.deepEqual(menu(), { off: "none", minimal: "minimal", medium: "balanced", high: "high", max: "max" })
+  info.levels = ["high"]
+  assert.deepEqual(menu(), { high: "high" })
+  info.route = "different"
+  assert.deepEqual(menu(), provider.models[0].reasoningEfforts)
+})
+
 test("dsh registers a global internal/config waterfall callback", () => {
   let callback
   plugin.apply({ on(event, handler, options) {

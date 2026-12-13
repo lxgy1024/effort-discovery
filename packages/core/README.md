@@ -22,12 +22,16 @@ npx @tscgoods/effort-discovery-core check --provider my-provider --model my-mode
 | source | 含义 |
 |---|---|
 | `validated` | 当前路由连续给出一致的明确声明，未证明推理实际效果 |
+| `candidate-tested` | Responses 有限候选值通过请求验证，未穷尽可能值 |
+| `inconclusive` | 基线、候选或末尾对照不满足条件，完整列表未知 |
 | `schema-enum` | 反序列化层的通用枚举，非模型证据 |
 | `inconsistent` | 回复互相矛盾或混有成功请求 |
 | `no-validation` | 非法值被接受，支持范围未知 |
 | `http-*` / `error` | HTTP 错误或网络/超时 |
 
-缓存 v3 保存协议、路由摘要和观察时间，六小时有效。地址、密钥、headers 或协议变化会失效；失败时旧结果只进入 `historical`，日期不刷新。models.dev 索引仍可通过 `catalog` 查询，但不自动套用到代理路由。
+Responses 路由可显式启用 `--verify-candidates` 或 provider 配置 `"verifyCandidates": true`。两次非法值被明确拒绝，或返回受支持的代理脱敏 invalid_request_error，且没有枚举时才追加请求。依次执行无档位基线、`none/minimal/low/medium/high/xhigh/max/ultra/persistent` 及一次末尾非法值对照。每模型最多 13 次真实请求。成功响应须有 output 数组且已完成或仅因 token 上限截断。超时、错误体、通用枚举或无法归因的候选失败不生成菜单依据。`checks` 保留每项状态，未测值保持未知。API 的 `candidateLevels` 可限定所测子集。
+
+缓存 v3 保存协议、路由摘要和观察时间，六小时有效。地址、密钥、headers 或协议变化会失效，失败时旧结果只进入 `historical`，日期不刷新。`get` 和 `check` 不再查询 models.dev。索引仍可通过 `catalog` 查询。
 
 ```js
 import { probeEffort } from "@tscgoods/effort-discovery-core"

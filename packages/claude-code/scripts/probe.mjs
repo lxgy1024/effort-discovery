@@ -12,7 +12,7 @@ import {
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
-import { mergeEvidence, routeKey } from "./shared.mjs"
+import { mergeEvidence, routeKey, saveProbe } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -49,13 +49,17 @@ let apiKey
 let models = args.models
 
 if (entry) {
-  if (entry.api && entry.api !== "anthropic") {
+  if (entry.api && !["anthropic", "anthropic-messages"].includes(entry.api)) {
     process.stderr.write(`provider "${providerID}" is not configured for Anthropic Messages\n`)
     process.exit(2)
   }
   baseURL = normalizeBaseURL(entry.baseURL ?? entry.url)
   apiKey = resolveSecret(entry.apiKey)
   if (models.length === 0) models = Array.isArray(entry.models) ? entry.models : []
+  if (!args.models.length) {
+    const active = claudeGateway()
+    if (normalizeBaseURL(active.baseURL) === baseURL && active.apiKey === apiKey) models = [...new Set([...active.models, ...models])]
+  }
 } else {
   const gateway = claudeGateway()
   baseURL = normalizeBaseURL(gateway.baseURL)
@@ -104,7 +108,7 @@ for (const model of models) {
   result.models[model] = mergeEvidence(fresh, prior, previous?.route === route)
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
-writeJson(cachePath(), result)
+saveProbe(cachePath(), result, args.models.length > 0, readJson, writeJson)
 
 if (args.json) {
   process.stdout.write(JSON.stringify(result, null, 2) + "\n")

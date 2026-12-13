@@ -26,7 +26,7 @@ unknown variant `x`, expected one of `none`, `minimal`, `low`, `medium`, `high`,
 
 ## 共享配置
 
-所有宿主共用一个文件（`EFFORT_DISCOVERY_CONFIG` 可覆盖）：
+core 和各宿主的独立探测脚本使用共享配置，可通过 `EFFORT_DISCOVERY_CONFIG` 指定路径。OpenCode 插件直接读取当前宿主的 provider。
 
 ```jsonc
 // ~/.config/effort-discovery.json
@@ -69,17 +69,19 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 
 ## 兼容性与能力边界
 
-2026-12-12 复核版本。详细路由和模型结果见 [验证报告](docs/verification-2026-12-12.md)。
+2026-12-13 复核版本。[上轮报告](docs/verification-2026-12-12.md)记录了 0.7.2 的基线。
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
-| OpenCode | 2.5.1（npm latest 2.5.1） | V2 transform/存储接口复核；多模型 mock 测试通过 | — |
-| DeepSeek Harness | 0.3.0-alpha.1 | Cordis 4.2.0-alpha.4 waterfall 和 llm-pi-ai schema 实测 | 内部接口；部分 wire 值无对应菜单；desktop 由 Electron 管理 |
-| Codex CLI | 0.177.3 | 支持 none/ultra/persistent/自定义档位；Responses 探测 | catalog 启动时读取；元数据不证明实际推理效果 |
+| OpenCode | 2.5.1 | V2 transform 按协议写入 effort，保留同档位设置 | 官方目录由宿主管理 |
+| DeepSeek Harness | 0.3.0-rc.1 | Cordis 4.2.0 配置变换，支持 Responses 候选逐档验证 | 内部接口，最多七项，desktop 由 Electron 管理 |
+| Codex CLI | 0.177.4 | 支持 none/ultra/persistent/自定义档位，按精确 slug 刷新 | catalog 启动时读取，元数据不证明实际推理效果 |
 | Claude Code | 2.1.346 | 严格清单校验；支持新 hook 的字符串 model 字段 | 上限不能删除中间档位；跨协议别名只是参考 |
-| Antigravity CLI | 1.5.29 | 严格清单校验；枚举账号模型逐项查询 /effort | hook 无法改菜单；customModels 仍属实验功能 |
+| Antigravity CLI | 1.5.30 | 枚举账号模型逐项查询 /effort，单独保存宿主证据 | hook 无法改菜单，customModels 仍属实验功能 |
 
 共同限制：非法值返回 2xx 标记 `no-validation`；单档 2xx 也不证明实际生效。`validated` 仅指当前协议/路由给出一致声明，`schema-enum` 只是通用协议枚举。缓存 v3 绑定地址、协议、密钥和 headers 的摘要；旧版、过期和历史记录不自动改菜单。没有证据时保留宿主默认项，不能将默认项称为验证通过。
+
+core 和 dsh 可为 Responses provider 设置 `"verifyCandidates": true` 或运行 `--verify-candidates`。当两个非法值均被拒绝且没有列表时，再发无档位基线、候选请求和末尾非法值对照。`candidate-tested` 仅列出通过测试的候选，可能产生少量费用。详见 [core 探测说明](packages/core/README.md)。
 
 ## 开发
 
@@ -91,7 +93,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-见 [RELEASING.md](./RELEASING.md)：当前版本六个包统一为 `0.7.2`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。
+当前六个包统一为 `0.8.0`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
 
 ## 友链
 

@@ -57,3 +57,53 @@ test("evidence fingerprints routes and keeps original history timestamps on repe
   assert.equal(freshEvidence(again, 300), false)
   assert.equal(mergeEvidence(fresh, old, false).historical, undefined)
 })
+
+test("Responses candidate checks need two explicit rejections, a working baseline and conclusive replies", async t => {
+  const input = { baseURL: "https://one.test/v1", api: "responses", modelID: "m", candidateLevels: ["none", "medium", "high"] }
+  const sent = []
+  let failure
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    const value = JSON.parse(options.body).reasoning?.effort ?? "baseline"
+    sent.push(value)
+    if (failure === value) return Response.json({ error: "busy" }, { status: 503 })
+    if (failure === "malformed" && value === "high") return Response.json({})
+    if (value.startsWith("effort-discovery") || value === "medium") {
+      return Response.json({ error: { message: `reasoning.effort invalid: ${value}` } }, { status: 400 })
+    }
+    return Response.json(value === "high" ? { status: "incomplete", incomplete_details: { reason: "max_output_tokens" }, output: [] } : { status: "completed", output: [] })
+  })
+  assert.equal((await probeEffort(input)).levels, null)
+  assert.equal(sent.length, 2)
+  const result = await probeEffort({ ...input, verifyCandidates: true })
+  assert.equal(result.source, "candidate-tested")
+  assert.deepEqual(result.levels, ["none", "high"])
+  assert.deepEqual(result.checks.map(c => c.outcome), ["completed", "completed", "rejected", "incomplete", "rejected"])
+  for (failure of ["baseline", "high", "malformed", "effort-discovery-invalid-final"]) {
+    const partial = await probeEffort({ ...input, verifyCandidates: true })
+    assert.equal(partial.source, "inconclusive")
+    assert.equal(partial.levels, null)
+  }
+})
+
+test("redacted Responses controls require a matching final rejection after the baseline and candidates", async t => {
+  let finalOk = false
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    const value = JSON.parse(options.body).reasoning?.effort
+    if (value?.startsWith("effort-discovery") && !(finalOk && value.endsWith("final"))) {
+      return Response.json({ error: { type: "invalid_request_error", message: "Upstream rejected the request as invalid [trace]" } }, { status: 400 })
+    }
+    return Response.json({ status: "incomplete", incomplete_details: { reason: "length" }, output: [] })
+  })
+  const input = { baseURL: "https://one.test/v1", api: "responses", modelID: "m", candidateLevels: ["low", "high"], verifyCandidates: true }
+  assert.deepEqual((await probeEffort(input)).levels, ["low", "high"])
+  finalOk = true
+  assert.equal((await probeEffort(input)).levels, null)
+})
+
+test("duplicate sentinels and unrelated 400s cannot trigger a declaration or a paid ladder", async t => {
+  const mock = t.mock.method(globalThis, "fetch", async () => new Response("invalid input", { status: 400 }))
+  const input = { baseURL: "https://one.test/v1", api: "responses", modelID: "m", verifyCandidates: true }
+  assert.equal((await probeEffort({ ...input, sentinels: ["same", "same"] })).levels, null)
+  assert.equal((await probeEffort(input)).levels, null)
+  assert.equal(mock.mock.callCount(), 2)
+})

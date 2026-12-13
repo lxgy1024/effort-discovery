@@ -33,4 +33,13 @@ test("OpenCode V2 registers a synchronous model transform with overrides", { ski
     { id: "low", settings: { reasoningEffort: "low" } },
     { id: "high", settings: { reasoningEffort: "high" } },
   ])
+  for (const [adapter, field] of [["anthropic", "effort"], ["openai", "reasoningEffort"]]) {
+    model.variants = [{ id: "high", settings: { reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } }]
+    const provider = { id: "example", package: `@opencode/ai/providers/${adapter}` }
+    transform({ provider: { list: () => [{ provider }] }, list: () => [model], update: (_p, _m, fn) => fn(model) })
+    assert.deepEqual(model.variants, [
+      { id: "low", settings: { [field]: "low" } },
+      { id: "high", settings: { reasoningSummary: "auto", include: ["reasoning.encrypted_content"], [field]: "high" } },
+    ])
+  }
 })

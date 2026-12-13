@@ -10,7 +10,7 @@ import {
   resolveSecret,
   writeJson,
 } from "./lib.mjs"
-import { mergeEvidence, routeKey, normalizeBaseURL } from "./shared.mjs"
+import { mergeEvidence, routeKey, normalizeBaseURL, saveProbe } from "./shared.mjs"
 
 function parse(argv) {
   const args = { models: [] }
@@ -65,8 +65,9 @@ const route = routeKey({ baseURL, apiKey, headers, api: "responses" })
 const result = { at: Date.now(), provider: providerID, baseURL, api: "responses", route, models: {} }
 
 const native = args.noNative ? undefined : await nativeCatalog({ baseURL, apiKey, headers })
-const configured = args.models.length > 0 ? args.models : Array.isArray(entry.models) ? entry.models : []
-const models = [...new Set([...Object.keys(native ?? {}), ...configured])]
+const configured = Array.isArray(entry.models) ? entry.models : []
+const models = [...new Set(args.models.length ? args.models : [...Object.keys(native ?? {}), ...configured])]
+if (!models.length) { console.error("no models: pass --model or configure models"); process.exit(2) }
 
 const previous = readJson(cachePath())
 const previousModels =
@@ -103,7 +104,7 @@ for (const model of models) {
   await new Promise((resolve) => setTimeout(resolve, 200))
 }
 
-writeJson(cachePath(), result)
+saveProbe(cachePath(), result, args.models.length > 0, readJson, writeJson)
 
 if (args.json) {
   process.stdout.write(JSON.stringify(result, null, 2) + "\n")
