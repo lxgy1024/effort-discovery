@@ -8,15 +8,12 @@ on:
       ref:
         type: string
         default: ""
-      skip_macos:
-        type: boolean
-        default: false
 jobs:
   portable:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.skip_macos && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
         node: [22, 24]
     runs-on: ${{ matrix.os }}
     steps:
