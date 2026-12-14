@@ -1,6 +1,6 @@
 {
   "name": "@tscgoods/opencode-effort-discovery",
-  "version": "0.8.1",
+  "version": "0.8.3",
   "description": "OpenCode plugin: show exactly the reasoning effort levels your provider actually accepts.",
   "type": "module",
   "license": "MIT",
@@ -31,7 +31,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "dependencies": {
-    "@opencode/plugin": "^2.5.1"
+  "devDependencies": {
+    "@opencode/client": "2.5.1"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@tscgoods/effort-discovery-core",
-  "version": "0.8.1",
+  "version": "0.8.3",
   "description": "Core probe/catalog/cache logic shared by every effort-discovery host plugin.",
   "type": "module",
   "license": "MIT",
@@ -25,8 +25,7 @@
     "opencode",
     "claude-code",
     "codex",
-    "deepseek-harness",
-    "antigravity"
+    "deepseek-harness"
   ],
   "repository": {
     "type": "git",

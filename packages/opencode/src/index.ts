@@ -1,4 +1,4 @@
-import { Plugin } from "@opencode/plugin"
+import type { ModelInfo, ProviderInfo } from "@opencode/client"
 import { execSync } from "node:child_process"
 import { appendFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -24,7 +24,7 @@ export function resolveSecret(value: unknown): string | undefined {
   return raw
 }
 
-function routeFor(provider: any) {
+function routeFor(provider: Pick<ProviderInfo, "package" | "settings" | "headers">) {
   const settings = provider.settings ?? {}
   const pkg = String(provider.package ?? "")
   const api = pkg.includes("anthropic") ? "anthropic" : /\/openai$/.test(pkg) ? "responses" : "openai"
@@ -32,9 +32,29 @@ function routeFor(provider: any) {
     apiKey: resolveSecret(settings.apiKey), headers: provider.headers ?? {} }
 }
 
-export default Plugin.define({
+// The runtime `Plugin.define` helper only returns its argument; importing it
+// would pull OpenCode's SDK dependency tree into this small plugin.
+type PluginContext = {
+  options?: Record<string, unknown>
+  storage: {
+    scan(input: { prefix: string; limit: number; after?: string }): Promise<{ entries: Array<{ key: string; value: any }>; next?: string }>
+    set(key: string, value: unknown): Promise<void>
+  }
+  provider: { list(): Promise<{ data?: ProviderInfo[] }> }
+  model: {
+    transform(callback: (editor: {
+      provider: { list(): Array<{ provider: ProviderInfo }> }
+      list(): ModelInfo[]
+      update(providerID: unknown, modelID: unknown, update: (draft: ModelInfo) => void): void
+    }) => void): Promise<unknown>
+    list(): Promise<{ data?: ModelInfo[] }>
+    reload(): Promise<void>
+  }
+}
+
+const plugin = {
   id: "effort-discovery",
-  async setup(ctx) {
+  async setup(ctx: PluginContext) {
     const options = (ctx.options ?? {}) as Options
     const ttlMs = options.ttlMs ?? 6 * 60 * 60 * 1000
     const probes = new Map<string, any>()
@@ -119,4 +139,6 @@ export default Plugin.define({
     void bootstrap().catch(() => log("bootstrap failed"))
     return () => { stopped = true; if (timer) clearInterval(timer) }
   },
-})
+}
+
+export default plugin

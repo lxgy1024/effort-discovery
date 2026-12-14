@@ -1,5 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { readFileSync } from "node:fs"
+
+test("the plugin object satisfies the V2 contract without a runtime SDK dependency", async () => {
+  const { default: plugin } = await import("../src/index.ts")
+  assert.equal(plugin.id, "effort-discovery")
+  assert.equal(typeof plugin.setup, "function")
+  const source = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8")
+  assert.ok(!/import\s+\{\s*Plugin\s*\}\s+from\s+["']@opencode\/plugin["']/.test(source))
+})
 
 test("OpenCode V2 registers a synchronous model transform with overrides", { skip: Number(process.versions.node.split(".")[0]) < 22 }, async () => {
   const { default: plugin } = await import("../src/index.ts")

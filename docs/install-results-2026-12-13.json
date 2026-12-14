@@ -20,12 +20,6 @@
       "active": true
     },
     {
-      "host": "agy",
-      "hostVersion": "1.5.30",
-      "version": "0.8.1",
-      "active": true
-    },
-    {
       "host": "dsh Web",
       "hostVersion": "0.3.0-rc.1",
       "version": "0.8.1",
@@ -33,10 +27,6 @@
     }
   ],
   "globals": [
-    {
-      "name": "@tscgoods/antigravity-effort-discovery",
-      "version": "0.8.1"
-    },
     {
       "name": "@tscgoods/claude-code-effort-discovery",
       "version": "0.8.1"
@@ -49,12 +39,6 @@
   "registry": {
     "at": "2026-12-13T13:41:03.565Z",
     "registry": [
-      {
-        "name": "@tscgoods/antigravity-effort-discovery",
-        "version": "0.8.1",
-        "tarball": "downloaded",
-        "integrityChecked": true
-      },
       {
         "name": "@tscgoods/claude-code-effort-discovery",
         "version": "0.8.1",

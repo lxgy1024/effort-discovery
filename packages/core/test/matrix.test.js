@@ -15,7 +15,6 @@ const scripts = {
   core: join(root, "packages/core/src/cli.js"),
   dsh: join(root, "packages/dsh/scripts/probe.mjs"),
   codex: join(root, "packages/codex/scripts/probe.mjs"),
-  agy: join(root, "packages/antigravity/scripts/probe.mjs"),
   claude: join(root, "packages/claude-code/scripts/probe.mjs"),
 }
 
@@ -120,7 +119,6 @@ test("isolated protocol fixtures exercise all probe CLIs and host adapters", { t
       EFFORT_DISCOVERY_CONFIG: config,
       EFFORT_DISCOVERY_HOME: dir,
       CODEX_HOME: join(dir, "codex-home"),
-      GEMINI_CLI_HOME: join(dir, "agy-home"),
       CLAUDE_CONFIG_DIR: join(dir, "claude-home"),
     }
 
@@ -128,7 +126,6 @@ test("isolated protocol fixtures exercise all probe CLIs and host adapters", { t
 
     const dsh = await run(scripts.dsh, ["--provider", "openai", "--json"])
     const codex = await run(scripts.codex, ["--provider", "openai", "--json"])
-    const agy = await run(scripts.agy, ["--provider", "openai", "--json"])
     const core = await run(scripts.core, ["probe", "--provider", "openai", "--json"])
     const claude = await run(scripts.claude, ["--provider", "anthropic", "--json"])
 
@@ -136,7 +133,6 @@ test("isolated protocol fixtures exercise all probe CLIs and host adapters", { t
       assert.deepEqual(dsh.models[model].levels, expectedNoNative[model], `dsh ${model}`)
       assert.deepEqual(codex.models[model].levels, levels, `codex ${model}`)
       assert.deepEqual(core[model].levels, expectedNoNative[model], `core ${model}`)
-      assert.deepEqual(agy.models[model].levels, expectedNoNative[model], `agy ${model}`)
     }
     for (const [model, levels] of Object.entries(expectedClaude)) {
       assert.deepEqual(claude.models[model].levels, levels, `claude ${model}`)
@@ -145,7 +141,6 @@ test("isolated protocol fixtures exercise all probe CLIs and host adapters", { t
     // Host transforms for every model, using each probe's own cache.
     const { transformProviders } = await import("../../dsh/lib/index.js")
     const { patchCatalog } = await import("../../codex/scripts/lib.mjs")
-    const { evidenceFor } = await import("../../antigravity/scripts/lib.mjs")
     const { capFromLevels } = await import("../../claude-code/scripts/lib.mjs")
 
     const raw = { providers: { openai: { baseURL, api: "openai-completions", models: Object.keys(expectedOpenAI).map((id) => ({ id, reasoningEfforts: {} })) } } }
@@ -165,12 +160,6 @@ test("isolated protocol fixtures exercise all probe CLIs and host adapters", { t
       assert.deepEqual(levels, expectedOpenAI[model.slug] ?? [], `codex catalog ${model.slug}`)
     }
 
-    const agyLevels = ["low", "medium", "high", "xhigh", "max"]
-    for (const [model, levels] of Object.entries(expectedNoNative)) {
-      const { gateway, intersection } = evidenceFor(agy.models[model])
-      assert.deepEqual(gateway, levels, `agy evidence ${model}`)
-      assert.equal(intersection, null, `agy must not claim an intersection without agy data: ${model}`)
-    }
     for (const [model, levels] of Object.entries(expectedClaude)) {
       assert.equal(capFromLevels(levels), levels.at(-1), `claude cap ${model}`)
     }

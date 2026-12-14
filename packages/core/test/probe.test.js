@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 
 test("standalone package probes match the maintained source", () => {
   const source = readFileSync(new URL("../src/probe.js", import.meta.url), "utf8")
-  for (const name of ["opencode", "claude-code", "codex", "dsh", "antigravity"]) {
+  for (const name of ["opencode", "claude-code", "codex", "dsh"]) {
     const copy = readFileSync(new URL(`../../${name}/scripts/shared.mjs`, import.meta.url), "utf8")
     assert.equal(copy.slice(copy.indexOf("\n") + 1), source, name)
   }

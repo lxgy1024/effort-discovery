@@ -12,7 +12,7 @@ Claude Code 2.1.x 里 effort 是 `low / medium / high / xhigh / max`（客户端
 
 - Claude Code ≥ 2.1.267（`maxEffortLevel` 需要该版本）
 - Node ≥ 20
-- 共享配置 `~/.config/effort-discovery.json`（也供 OpenCode / Codex / dsh / agy 插件使用）
+- 共享配置 `~/.config/effort-discovery.json`（也供 core、Codex 和 dsh 的探测脚本使用）
 
 ```jsonc
 {

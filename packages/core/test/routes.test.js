@@ -17,12 +17,12 @@ test("all CLI cache writers refuse old evidence after URL or credential changes"
   const root = fileURLToPath(new URL('../../', import.meta.url))
   const config = join(dir,'config.json')
   try {
-    for (const host of ['dsh','codex','claude-code','antigravity']) {
+    for (const host of ['dsh','codex','claude-code']) {
       const api = host === 'claude-code' ? 'anthropic' : host === 'codex' ? 'responses' : 'openai'
       writeFileSync(config,JSON.stringify({providers:{test:{api,baseURL,apiKey:'new-key',models:['same-model']}}}))
       writeFileSync(join(dir,`${host}.json`),JSON.stringify({provider:'test',baseURL,api,route:routeKey({baseURL,api,apiKey:'old-key'}),models:{'same-model':{source:'validated',at:Date.now(),evidenceVersion:3,levels:['max']}}}))
       const script = join(root,host,'scripts/probe.mjs')
-      const {stdout} = await exec(process.execPath,[script,'--provider','test','--json'],{env:{...process.env,EFFORT_DISCOVERY_HOME:dir,EFFORT_DISCOVERY_CONFIG:config,GEMINI_CLI_HOME:dir,CLAUDE_CONFIG_DIR:dir,CODEX_HOME:dir}})
+      const {stdout} = await exec(process.execPath,[script,'--provider','test','--json'],{env:{...process.env,EFFORT_DISCOVERY_HOME:dir,EFFORT_DISCOVERY_CONFIG:config,CLAUDE_CONFIG_DIR:dir,CODEX_HOME:dir}})
       const result=JSON.parse(stdout)
       assert.equal(result.models['same-model'].levels,null,host)
       assert.equal(result.models['same-model'].historical,undefined,host)

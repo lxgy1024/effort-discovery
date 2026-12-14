@@ -157,106 +157,6 @@
     {
       "provider": "ts-dpsk",
       "api": "openai",
-      "model": "gemini-3.5-flash",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053091932,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 503,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "ts-dpsk",
-      "api": "openai",
-      "model": "gemini-3.6-flash",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053092267,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "ts-dpsk",
-      "api": "openai",
-      "model": "gemini-3.5-flash-lite",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053092354,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 503,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "ts-dpsk",
-      "api": "openai",
-      "model": "gemini-3.7-flash",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053092586,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "ts-dpsk",
-      "api": "openai",
-      "model": "gemini-3.8-flash",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053092716,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "ts-dpsk",
-      "api": "openai",
       "model": "gpt-5.6-luna",
       "levels": [
         "low",
@@ -513,26 +413,6 @@
     {
       "provider": "nvidia",
       "api": "openai",
-      "model": "google/gemma-3-12b-it",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053094262,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
-    },
-    {
-      "provider": "nvidia",
-      "api": "openai",
       "model": "fastino/gliner2-pii",
       "levels": null,
       "source": "http-422",
@@ -549,26 +429,6 @@
         }
       ],
       "baseline": 422
-    },
-    {
-      "provider": "nvidia",
-      "api": "openai",
-      "model": "google/gemma-3-4b-it",
-      "levels": null,
-      "source": "http-404",
-      "at": 1797053094635,
-      "evidenceVersion": 3,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": 404
     },
     {
       "provider": "nvidia",

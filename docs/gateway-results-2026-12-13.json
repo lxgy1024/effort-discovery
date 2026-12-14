@@ -16,7 +16,7 @@
       {
         "id": "nvidia",
         "status": 200,
-        "total": 33,
+        "total": 31,
         "added": [],
         "removed": []
       },
@@ -1415,60 +1415,6 @@
       "legacy": false,
       "excluded": true,
       "source": "not-chat",
-      "batch": "supplement"
-    },
-    {
-      "provider": "nvidia",
-      "api": "openai",
-      "model": "google/gemma-3-12b-it",
-      "hosts": [],
-      "listed": true,
-      "listedAtRecheck": true,
-      "legacy": false,
-      "excluded": false,
-      "source": "http-404",
-      "levels": null,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": {
-        "status": 404,
-        "reason": "unavailable"
-      },
-      "batch": "supplement"
-    },
-    {
-      "provider": "nvidia",
-      "api": "openai",
-      "model": "google/gemma-3-4b-it",
-      "hosts": [],
-      "listed": true,
-      "listedAtRecheck": true,
-      "legacy": false,
-      "excluded": false,
-      "source": "http-404",
-      "levels": null,
-      "observations": [
-        {
-          "status": 404,
-          "levels": null
-        },
-        {
-          "status": 404,
-          "levels": null
-        }
-      ],
-      "baseline": {
-        "status": 404,
-        "reason": "unavailable"
-      },
       "batch": "supplement"
     },
     {

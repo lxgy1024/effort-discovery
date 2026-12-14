@@ -8,12 +8,11 @@ packages/opencode      @tscgoods/opencode-effort-discovery       OpenCode 插件
 packages/claude-code   @tscgoods/claude-code-effort-discovery    Claude Code 插件
 packages/codex         @tscgoods/codex-effort-discovery          Codex CLI 插件
 packages/dsh           @tscgoods/dsh-effort-discovery            DeepSeek Harness 插件 bundle
-packages/antigravity   @tscgoods/antigravity-effort-discovery    Antigravity CLI 插件
 ```
 
 ## 为什么
 
-OpenCode 的档位来自宿主目录和配置，自定义网关的默认 `low/medium/high` 可能不完整，也可能包含该路由不接受的值。Claude Code / Codex / agy 各有自己的菜单元数据，仍需核对实际网关。
+OpenCode 的档位来自宿主目录和配置，自定义网关的默认 `low/medium/high` 可能不完整，也可能包含该路由不接受的值。Claude Code、Codex 和 DeepSeek Harness 各有自己的菜单元数据，仍需核对实际网关。
 
 部分网关校验 `reasoning_effort` 时会在错误中列出档位。通用反序列化枚举则不能当作模型证据：
 
@@ -63,13 +62,12 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 | Claude Code | `claude --plugin-dir <pkg>` 或 marketplace | `/effort-discovery:probe-effort`、`apply-effort`，会话注入档位 |
 | Codex | `codex plugin marketplace add …` + `codex plugin add` | 用 Responses 声明或原生 catalog 修补档位，核对当前路由 |
 | DeepSeek Harness | `dsh plugin --profile web add @tscgoods/dsh-effort-discovery` | 收窄 `llm-pi-ai` 的 `reasoningEfforts` |
-| Antigravity | `agy plugin install ./packages/antigravity` | 注入档位 + `/effort-probe` 技能 + 不支持档位提醒 |
 
 各宿主的能力边界不同（有的能直接改菜单，有的只能报告），以各包 README 为准。
 
 ## 兼容性与能力边界
 
-查看 [五宿主实机报告](docs/verification-2026-12-13.md)、[逐模型菜单与请求](docs/host-results-2026-12-13.json)和[网关逐档记录](docs/gateway-results-2026-12-13.json)。[上轮报告](docs/verification-2026-12-12.md)记录了 0.7.2 的基线。
+查看 [四宿主实机报告](docs/verification-2026-12-13.md)、[逐模型菜单与请求](docs/host-results-2026-12-13.json)和[网关逐档记录](docs/gateway-results-2026-12-13.json)。[上轮报告](docs/verification-2026-12-12.md)记录了 0.7.2 的基线。
 
 | harness | 测试版本 | 插件能做到 | 做不到 |
 |---|---|---|---|
@@ -77,7 +75,6 @@ npx @tscgoods/effort-discovery-core probe --provider ts-dpsk --json
 | DeepSeek Harness | 0.3.0-rc.1 | Cordis 4.2.0 配置变换，支持 Responses 候选逐档验证 | 内部接口，最多七项，desktop 由 Electron 管理 |
 | Codex CLI | 0.177.4 | 支持 none/ultra/persistent/自定义档位，按精确 slug 刷新，可用 `catalogChecks` 复核被拒绝的目录项 | catalog 启动时读取，元数据不证明实际推理效果 |
 | Claude Code | 2.1.346 | 严格清单校验；支持新 hook 的字符串 model 字段 | 上限不能删除中间档位；跨协议别名只是参考 |
-| Antigravity CLI | 1.5.30 | 枚举账号模型逐项查询 /effort，单独保存宿主证据 | hook 无法改菜单，customModels 仍属实验功能 |
 
 共同限制：非法值返回 2xx 标记 `no-validation`；单档 2xx 也不证明实际生效。`validated` 仅指当前协议/路由给出一致声明，`schema-enum` 只是通用协议枚举。缓存 v3 绑定地址、协议、密钥和 headers 的摘要；旧版、过期和历史记录不自动改菜单。没有证据时保留宿主默认项，不能将默认项称为验证通过。
 
@@ -93,7 +90,7 @@ node packages/core/src/cli.js probe --provider <id> --json
 
 ## 发布
 
-当前 Codex 插件为 `0.8.2`，其余五个包为 `0.8.1`。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。npm 包都发布在 `@tscgoods` scope。详见 [RELEASING.md](./RELEASING.md)。
+四个宿主插件和共享 core 都发布在 `@tscgoods` scope。各包按自身 `package.json` 版本独立发布，GitHub Release 与对应 tag 同步。详见 [RELEASING.md](./RELEASING.md)。
 
 ## 友链
 

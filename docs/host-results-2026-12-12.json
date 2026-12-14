@@ -241,15 +241,6 @@
       },
       {
         "provider": "opencode-go",
-        "model": "gemini-4-argon",
-        "variants": [
-          "low",
-          "medium",
-          "high"
-        ]
-      },
-      {
-        "provider": "opencode-go",
         "model": "claude-haiku-5-5",
         "variants": [
           "none",
