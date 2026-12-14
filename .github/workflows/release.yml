@@ -9,6 +9,10 @@ on:
       tag:
         description: "要发布的 tag（例如 v0.3.0）"
         required: true
+      skip_macos:
+        description: "跳过 macOS 矩阵（仅在 macOS runner 排队超时且 main 测试已通过时使用）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,6 +27,7 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       ref: ${{ inputs.tag || github.ref }}
+      skip_macos: ${{ inputs.skip_macos == true }}
   publish:
     needs: test
     runs-on: ubuntu-latest
